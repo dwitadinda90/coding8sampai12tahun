@@ -1,0 +1,2994 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>GAME LOGIKA PEMULA: Block Coding</title>
+  
+  <!-- Google Fonts: Fredoka (ramah anak & bulat) + Nunito (sangat mudah dibaca) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'sans-serif'],
+            sans: ['Nunito', 'sans-serif'],
+          },
+          colors: {
+            cherry: {
+              50: '#FFF1F2',
+              100: '#FFE4E6',
+              200: '#FECDD3',
+              300: '#FDA4AF',
+              400: '#F45B69',
+              500: '#E63946',
+              600: '#D62828',
+              700: '#B91C1C',
+              900: '#4A0E17',
+            },
+            apricot: {
+              50: '#FFF7F2',
+              100: '#FFEDE2',
+              200: '#FFD9C2',
+              300: '#FFC09D',
+              400: '#FFB07C',
+              500: '#FF9F68',
+              600: '#F07D42',
+              900: '#5A250C',
+            },
+            turquoise: {
+              50: '#EFFCFB',
+              100: '#D6F7F4',
+              200: '#ADEFE9',
+              300: '#7AE2D8',
+              400: '#48D1C4',
+              500: '#2EC4B6',
+              600: '#1BA89B',
+              700: '#14857B',
+              900: '#0A3D39',
+            },
+            butter: {
+              50: '#FFFDF2',
+              100: '#FFF8D6',
+              200: '#FFF3B0',
+              300: '#FFE66D',
+              400: '#FFD93D',
+              500: '#F7C924',
+              600: '#D99B06',
+              900: '#4A3200',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(160deg, #FFF8D6 0%, #FFE4D6 48%, #D6F7F4 100%);
+      color: #4A0E17;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Gaya Tombol 3D Taktil Ramah Anak */
+    .btn-3d {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+    }
+
+    /* Butter & Apricot Warm Action Button */
+    .btn-yellow {
+      background: linear-gradient(180deg, #FFE66D 0%, #FFBE6B 100%);
+      box-shadow: 0 5px 0 #D97724, 0 8px 16px rgba(217, 119, 36, 0.28);
+      color: #4A0E17;
+    }
+    .btn-yellow:active:not(:disabled) {
+      box-shadow: 0 1px 0 #D97724;
+    }
+
+    /* Cherry Red Primary Action Button */
+    .btn-purple {
+      background: linear-gradient(180deg, #F45B69 0%, #E63946 100%);
+      box-shadow: 0 5px 0 #A61C28, 0 8px 16px rgba(214, 40, 40, 0.28);
+      color: #FFFFFF;
+    }
+    .btn-purple:active:not(:disabled) {
+      box-shadow: 0 1px 0 #A61C28;
+    }
+
+    /* Turquoise Run / Success Action Button */
+    .btn-green {
+      background: linear-gradient(180deg, #3CD6C7 0%, #2EC4B6 100%);
+      box-shadow: 0 5px 0 #14857B, 0 8px 16px rgba(27, 168, 155, 0.30);
+      color: #FFFFFF;
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 1px 0 #14857B;
+    }
+
+    /* Butter-Tinted White Secondary Button */
+    .btn-white {
+      background: #FFFDF7;
+      box-shadow: 0 4px 0 #FFC09D, 0 6px 12px rgba(230, 57, 70, 0.10);
+      border: 2px solid #FFD9C2;
+    }
+    .btn-white:active:not(:disabled) {
+      box-shadow: 0 1px 0 #FFC09D;
+    }
+
+    /* Gaya Blok Kode Scratch/Blockly */
+    .code-block-chip {
+      border-radius: 14px;
+      font-weight: 800;
+      transition: all 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .code-block-chip:active {
+      transform: scale(0.95);
+    }
+
+    /* Kondisi: Butter */
+    .chip-cond {
+      background: linear-gradient(180deg, #FFF3B0 0%, #FFE66D 100%);
+      border: 2.5px solid #F7C924;
+      box-shadow: 0 3px 0 #D99B06;
+      color: #4A3200;
+    }
+
+    /* Aksi: Turquoise */
+    .chip-act {
+      background: linear-gradient(180deg, #ADEFE9 0%, #7AE2D8 100%);
+      border: 2.5px solid #2EC4B6;
+      box-shadow: 0 3px 0 #14857B;
+      color: #0A3D39;
+    }
+
+    /* Operator Logika: Cherry Red */
+    .chip-op {
+      background: linear-gradient(180deg, #FECDD3 0%, #FDA4AF 100%);
+      border: 2.5px solid #E63946;
+      box-shadow: 0 3px 0 #B91C1C;
+      color: #4A0E17;
+    }
+
+    /* Perulangan (Loop): Apricot */
+    .chip-loop {
+      background: linear-gradient(180deg, #FFD9C2 0%, #FFB07C 100%);
+      border: 2.5px solid #FF9F68;
+      box-shadow: 0 3px 0 #D96528;
+      color: #5A250C;
+    }
+
+    /* Urutan Algoritma: Butter-Turquoise Blend */
+    .chip-seq {
+      background: linear-gradient(180deg, #FFF8D6 0%, #D6F7F4 100%);
+      border: 2.5px solid #1BA89B;
+      box-shadow: 0 3px 0 #14857B;
+      color: #0A3D39;
+    }
+
+    /* Slot Kosong & Terisi */
+    .slot-box {
+      min-height: 46px;
+      border-radius: 14px;
+      transition: all 0.2s ease;
+    }
+    .slot-empty {
+      background: rgba(255, 253, 242, 0.85);
+      border: 2.5px dashed #E63946;
+      color: #D62828;
+    }
+    .slot-empty.active-target {
+      background: #FFF3B0;
+      border-color: #FF9F68;
+      transform: scale(1.02);
+      box-shadow: 0 0 0 4px rgba(255, 159, 104, 0.45);
+    }
+    .slot-drag-over {
+      background: #FFE66D !important;
+      border-color: #E63946 !important;
+      transform: scale(1.03);
+    }
+
+    /* Visual Execution Glow */
+    .exec-highlight {
+      outline: 4px solid #FFE66D;
+      box-shadow: 0 0 22px rgba(255, 230, 109, 0.95), 0 0 10px #E63946 !important;
+      transform: scale(1.03);
+      z-index: 10;
+    }
+
+    /* Animasi */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-float {
+      animation: floatSlow 3s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: gentleShake 0.45s ease-in-out;
+    }
+
+    /* Custom Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FF9F68;
+      border-radius: 99px;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-start">
+
+  <!-- Container Utama Mobile-First (Maksimal 480px di desktop agar proporsional seperti aplikasi HP) -->
+  <div id="app-wrapper" class="w-full max-w-[480px] min-h-[100dvh] flex flex-col relative px-3.5 py-3 sm:px-5 sm:py-5">
+
+    <!-- ==================== 1. HALAMAN DEPAN (HOME SCREEN) ==================== -->
+    <section id="screen-home" class="flex-1 flex flex-col justify-between py-2 animate-pop">
+      <!-- Bar Atas: Status Bintang & Tombol Suara -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="bg-butter-50/95 backdrop-blur border-2 border-apricot-300 rounded-2xl px-3.5 py-2 flex items-center gap-2 shadow-sm">
+          <span class="text-xl">⭐</span>
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-cherry-600 leading-none">Total Bintang</div>
+            <div class="font-display font-bold text-lg text-cherry-900 leading-tight"><span id="home-total-stars">0</span> / 150</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="btn-certificate-home" onclick="openCertificateModal()" class="hidden btn-3d btn-yellow rounded-2xl px-3 py-2.5 text-xs font-extrabold flex items-center gap-1">
+            <span>🎓</span>
+            <span>Sertifikat</span>
+          </button>
+          <button onclick="openParentModal()" class="btn-3d btn-white rounded-2xl p-3 text-lg flex items-center justify-center" title="Menu Orang Tua / Guru" aria-label="Pengaturan">
+            ⚙️
+          </button>
+          <button onclick="toggleSound()" class="sound-toggle-btn btn-3d btn-white rounded-2xl p-3 text-xl flex items-center justify-center" aria-label="Suara">
+            🔊
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Card Utama -->
+      <div class="my-auto py-4 flex flex-col items-center text-center">
+        <!-- Badge Produk Edukasi -->
+        <div class="inline-flex items-center gap-1.5 bg-butter-300 text-cherry-900 font-extrabold text-xs px-3.5 py-1.5 rounded-full shadow-sm border-2 border-apricot-400 mb-3">
+          <span>🧩</span>
+          <span>EDUKASI LOGIKA ANAK 8–12 TAHUN</span>
+        </div>
+
+        <!-- Ilustrasi Maskot & Blok -->
+        <div class="relative w-32 h-32 sm:w-36 sm:h-36 bg-butter-50 rounded-[32px] border-4 border-apricot-400 shadow-xl flex items-center justify-center mb-4 animate-float">
+          <span class="text-6xl sm:text-7xl">🤖</span>
+          <span class="absolute -top-3 -right-3 bg-butter-300 border-2 border-apricot-500 rounded-2xl px-2.5 py-1 text-xl shadow-md">💡</span>
+          <span class="absolute -bottom-3 -left-3 bg-cherry-500 text-white border-2 border-cherry-200 rounded-2xl px-2.5 py-1 text-xs font-display font-bold shadow-md">JIKA-MAKA</span>
+        </div>
+
+        <!-- Judul & Tagline -->
+        <h1 class="font-display font-bold text-3xl sm:text-4xl text-cherry-900 leading-tight tracking-tight">
+          GAME LOGIKA PEMULA
+          <span class="block text-cherry-500 text-2xl sm:text-3xl mt-0.5">Block Coding</span>
+        </h1>
+
+        <p class="mt-2.5 bg-butter-100/90 border-2 border-turquoise-400 rounded-2xl px-4 py-2 font-extrabold text-sm sm:text-base text-turquoise-900 shadow-sm">
+          ✨ "Belajar Coding Tanpa Coding!" ✨
+        </p>
+
+        <p class="mt-3 text-xs sm:text-sm font-bold text-cherry-900/80 max-w-xs leading-relaxed">
+          Susun blok logika dari kejadian sehari-hari, jalankan kodenya, dan jadilah programmer cilik yang hebat!
+        </p>
+
+        <!-- Ringkasan Progres -->
+        <div class="w-full bg-butter-50/95 border-2 border-apricot-300 rounded-2xl p-3 mt-4 shadow-sm">
+          <div class="flex justify-between text-xs font-extrabold text-cherry-900 mb-1.5">
+            <span>Progres Petualangan</span>
+            <span id="home-progress-text">0 / 50 Level Selesai</span>
+          </div>
+          <div class="w-full h-3.5 bg-butter-200 rounded-full overflow-hidden p-0.5 border border-apricot-300">
+            <div id="home-progress-bar" class="h-full bg-gradient-to-r from-cherry-500 via-apricot-500 to-turquoise-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi Utama -->
+      <div class="flex flex-col gap-3 pb-2">
+        <button id="btn-start-play" onclick="startNextUnfinishedLevel()" class="btn-3d btn-yellow w-full py-4 px-6 rounded-2xl font-display font-bold text-xl flex items-center justify-center gap-2.5">
+          <span>🚀</span>
+          <span id="btn-start-label">Mulai Bermain</span>
+        </button>
+
+        <button onclick="showScreen('map')" class="btn-3d btn-purple w-full py-3.5 px-6 rounded-2xl font-display font-bold text-lg flex items-center justify-center gap-2.5">
+          <span>🗺️</span>
+          <span>Pilih Level (1 – 50)</span>
+        </button>
+
+        <footer class="pt-1 pb-0.5 text-center text-[11px] font-bold text-cherry-900/60 tracking-wide">
+          prompt by jualinjualan @2026
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== 2. PETA LEVEL (LEVEL MAP SCREEN) ==================== -->
+    <section id="screen-map" class="hidden flex-1 flex flex-col animate-pop">
+      <!-- Header Peta -->
+      <div class="flex items-center justify-between gap-2 mb-2 sticky top-0 z-20 bg-butter-100/95 backdrop-blur-md py-2 px-1.5 rounded-2xl border border-apricot-200">
+        <button onclick="showScreen('home')" class="btn-3d btn-white px-3.5 py-2.5 rounded-2xl font-extrabold text-sm text-cherry-900 flex items-center gap-1.5">
+          <span>🏠</span>
+          <span>Beranda</span>
+        </button>
+
+        <div class="text-center">
+          <h2 class="font-display font-bold text-lg text-cherry-900 leading-none">Peta 50 Level</h2>
+          <span class="text-xs font-extrabold text-cherry-600">⭐ <span id="map-total-stars">0</span> / 150 Bintang</span>
+        </div>
+
+        <button onclick="toggleSound()" class="sound-toggle-btn btn-3d btn-white p-2.5 rounded-2xl text-lg" aria-label="Suara">
+          🔊
+        </button>
+      </div>
+
+      <!-- Filter Tab Dunia (Memudahkan navigasi 10 Dunia di layar HP) -->
+      <div id="world-filter-tabs" class="flex items-center gap-1.5 overflow-x-auto pb-2 mb-2 no-scrollbar">
+        <!-- Tab filter dirender otomatis via JS -->
+      </div>
+
+      <!-- Daftar 10 Dunia / Tahap -->
+      <div id="worlds-container" class="flex-1 flex flex-col gap-3.5 pb-4 overflow-y-auto">
+        <!-- Di-render otomatis via JS -->
+      </div>
+
+      <footer class="py-2 text-center text-[11px] font-bold text-cherry-900/60 tracking-wide shrink-0">
+        prompt by jualinjualan @2026
+      </footer>
+    </section>
+
+    <!-- ==================== 3. LAYAR BERMAIN (GAMEPLAY SCREEN) ==================== -->
+    <section id="screen-game" class="hidden flex-1 flex flex-col justify-between gap-2.5 animate-pop">
+      <!-- Header Atas Gameplay -->
+      <div class="flex items-center justify-between gap-1.5">
+        <button onclick="showScreen('map')" class="btn-3d btn-white px-3 py-2 rounded-2xl font-extrabold text-xs sm:text-sm text-cherry-900 flex items-center gap-1 shrink-0">
+          <span>🗺️</span>
+          <span>Peta</span>
+        </button>
+
+        <div class="flex-1 text-center bg-butter-50/95 border-2 border-apricot-300 rounded-2xl py-1.5 px-2 shadow-sm min-w-0">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-cherry-600 truncate" id="game-world-badge">Dunia 1 • Fondasi Logika</div>
+          <div class="flex items-center justify-center gap-1.5">
+            <span class="font-display font-bold text-sm sm:text-base text-cherry-900 leading-tight truncate" id="game-level-title">Level 1</span>
+            <span id="game-level-counter" class="bg-apricot-100 text-apricot-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0">1/50</span>
+            <span id="game-level-status" class="hidden bg-turquoise-100 text-turquoise-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shrink-0">✓ Selesai</span>
+          </div>
+        </div>
+
+        <!-- Tombol Hint (3x per level) -->
+        <button id="btn-hint" onclick="useHint()" class="btn-3d btn-yellow px-2.5 py-2 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-1 relative shrink-0">
+          <span>💡</span>
+          <span id="hint-count-badge">3/3</span>
+        </button>
+
+        <button onclick="toggleSound()" class="sound-toggle-btn btn-3d btn-white p-2 rounded-2xl text-base shrink-0" aria-label="Suara">
+          🔊
+        </button>
+      </div>
+
+      <!-- Kartu Skenario Kehidupan Sehari-hari -->
+      <div id="scenario-card" class="bg-butter-50 rounded-3xl p-3.5 sm:p-4 border-2 border-apricot-300 shadow-md relative overflow-hidden">
+        <div class="flex items-start gap-3">
+          <div id="scenario-emoji" class="w-16 h-16 sm:w-20 sm:h-20 shrink-0 rounded-2xl bg-gradient-to-br from-butter-200 to-apricot-200 border-2 border-apricot-300 flex items-center justify-center text-4xl sm:text-5xl shadow-inner">
+            🌧️
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="inline-block bg-turquoise-100 text-turquoise-900 border border-turquoise-300 text-[11px] font-extrabold px-2.5 py-0.5 rounded-full mb-1" id="scenario-concept-tag">
+              Konsep: JIKA - MAKA
+            </div>
+            <p id="scenario-text" class="text-sm sm:text-base font-extrabold text-cherry-900 leading-snug">
+              Memuat cerita...
+            </p>
+          </div>
+        </div>
+
+        <!-- Kotak Pesan Hint (Muncul jika tombol 💡 ditekan) -->
+        <div id="hint-banner" class="hidden mt-2.5 bg-butter-200 border-2 border-apricot-400 rounded-2xl px-3 py-2 text-xs font-extrabold text-cherry-900 flex items-start gap-2 animate-pop">
+          <span class="text-base shrink-0">💡</span>
+          <span id="hint-banner-text">Petunjuk akan muncul di sini.</span>
+        </div>
+      </div>
+
+      <!-- Area Susun Blok Logika (Workspace) -->
+      <div class="bg-butter-50/95 rounded-3xl p-3.5 border-2 border-cherry-300 shadow-md flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wider text-cherry-600 flex items-center gap-1">
+            <span>🧩</span> Susun Blok Logika:
+          </span>
+          <button onclick="resetCurrentWorkspace()" class="text-xs font-extrabold text-cherry-700 hover:text-cherry-900 bg-cherry-100 px-2.5 py-1 rounded-xl active:scale-95 transition">
+            🔄 Ulangi Susunan
+          </button>
+        </div>
+
+        <!-- Wadah Blok Logika Dinamis -->
+        <div id="workspace-blocks" class="flex flex-col gap-2 my-0.5">
+          <!-- Slot puzzle dirender via JS sesuai struktur level -->
+        </div>
+      </div>
+
+      <!-- Bank Pilihan Blok (Click-to-Play & Drag-and-Drop) -->
+      <div class="bg-apricot-100/90 rounded-3xl p-3 border-2 border-apricot-300 flex flex-col gap-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-extrabold text-cherry-900">👆 Ketuk blok di bawah untuk memasang:</span>
+          <span class="text-[11px] font-bold text-cherry-600" id="active-slot-indicator">Pilih blok</span>
+        </div>
+
+        <div id="block-bank" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <!-- Pilihan blok dirender via JS -->
+        </div>
+      </div>
+
+      <!-- Tombol Jalankan Kode -->
+      <div class="pt-0.5 pb-1">
+        <button id="btn-run-code" onclick="runUserCode()" class="btn-3d btn-green w-full py-3.5 px-5 rounded-2xl font-display font-bold text-lg sm:text-xl flex items-center justify-center gap-2 tracking-wide">
+          <span>▶</span>
+          <span>JALANKAN KODE</span>
+        </button>
+
+        <footer class="mt-2 text-center text-[11px] font-bold text-cherry-900/60 tracking-wide">
+          prompt by jualinjualan @2026
+        </footer>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL VISUAL EXECUTION & FEEDBACK ==================== -->
+    <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-cherry-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="feedback-card" class="bg-butter-50 w-full max-w-[400px] rounded-[32px] p-5 border-4 border-apricot-400 shadow-2xl text-center animate-pop relative">
+        
+        <!-- Animasi Simulasi Hasil -->
+        <div id="modal-emoji-stage" class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-butter-200 to-turquoise-100 border-2 border-apricot-300 flex items-center justify-center text-5xl mb-3 shadow-inner">
+          🎉
+        </div>
+
+        <!-- Bintang (Hanya muncul saat menang) -->
+        <div id="modal-stars-row" class="hidden flex items-center justify-center gap-2 text-4xl mb-2">
+          <span id="star-1">⭐</span>
+          <span id="star-2">⭐</span>
+          <span id="star-3">⭐</span>
+        </div>
+
+        <h3 id="modal-title" class="font-display font-bold text-2xl text-cherry-900 mb-1.5">
+          Hebat Sekali!
+        </h3>
+
+        <!-- Penjelasan Edukatif -->
+        <div id="modal-explanation" class="bg-turquoise-50 border-2 border-turquoise-300 rounded-2xl p-3 text-xs sm:text-sm font-bold text-turquoise-900 leading-relaxed mb-4">
+          Penjelasan logika muncul di sini.
+        </div>
+
+        <!-- Tombol Aksi Modal -->
+        <div id="modal-actions" class="flex flex-col gap-2.5">
+          <!-- Diisi otomatis via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL ORANG TUA / GURU ==================== -->
+    <div id="parent-modal" class="hidden fixed inset-0 z-50 bg-cherry-900/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-butter-50 w-full max-w-[400px] rounded-[32px] p-5 border-4 border-apricot-400 shadow-2xl text-center animate-pop">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-apricot-100 border-2 border-apricot-300 flex items-center justify-center text-3xl mb-2">
+          👨‍👩‍👧‍👦
+        </div>
+        <h3 class="font-display font-bold text-xl text-cherry-900 mb-1">Mode Orang Tua & Guru</h3>
+        <p class="text-xs font-bold text-cherry-900/75 mb-4">
+          Kelola progres pembelajaran anak atau buka seluruh 50 level untuk demonstrasi kelas.
+        </p>
+
+        <div class="flex flex-col gap-2.5">
+          <button onclick="unlockAllDemo()" class="btn-3d btn-purple w-full py-3 px-4 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-2">
+            <span>🔓</span>
+            <span>Buka & Tandai Semua 50 Level</span>
+          </button>
+
+          <button onclick="openCertificateModal()" class="btn-3d btn-yellow w-full py-3 px-4 rounded-2xl font-display font-bold text-sm flex items-center justify-center gap-2">
+            <span>🎓</span>
+            <span>Lihat Sertifikat Kelulusan</span>
+          </button>
+
+          <button id="btn-confirm-reset" onclick="resetAllProgress()" class="btn-3d bg-cherry-100 border-2 border-cherry-300 text-cherry-700 w-full py-2.5 px-4 rounded-2xl font-extrabold text-xs">
+            🗑️ Reset Semua Progres (Mulai dari 0)
+          </button>
+
+          <button onclick="closeParentModal()" class="btn-3d btn-white w-full py-2.5 px-4 rounded-2xl font-extrabold text-sm text-cherry-900 mt-1">
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== MODAL SERTIFIKAT KELULUSAN 50 LEVEL ==================== -->
+    <div id="certificate-modal" class="hidden fixed inset-0 z-50 bg-cherry-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-gradient-to-b from-butter-200 via-butter-50 to-turquoise-100 w-full max-w-[420px] rounded-[32px] p-5 border-4 border-cherry-500 shadow-2xl text-center animate-pop relative">
+        <div class="border-2 border-dashed border-apricot-500 rounded-2xl p-4">
+          <div class="text-4xl mb-1">🏆🎓🌟</div>
+          <div class="text-[11px] font-extrabold uppercase tracking-widest text-cherry-600">Sertifikat Pencapaian</div>
+          <h3 class="font-display font-bold text-2xl text-cherry-900 mt-0.5">PROGRAMMER CILIK HEBAT</h3>
+          
+          <p class="text-xs font-bold text-cherry-900/80 mt-2">Diberikan kepada:</p>
+          <input id="cert-player-name" type="text" maxlength="26" placeholder="Ketik Nama Anak di Sini..." oninput="savePlayerName(this.value)"
+                 class="mt-1.5 w-full text-center font-display font-bold text-lg text-cherry-700 bg-white border-2 border-apricot-400 rounded-xl py-2 px-3 focus:outline-none focus:border-turquoise-500" />
+
+          <p class="text-xs font-bold text-cherry-900 leading-relaxed mt-3">
+            Telah menyelesaikan tantangan berpikir logis & algoritma pada <strong>GAME LOGIKA PEMULA: Block Coding</strong>!
+          </p>
+
+          <div class="mt-3 bg-white/90 border border-turquoise-300 rounded-xl py-2 px-3 flex justify-around text-xs font-extrabold text-turquoise-900">
+            <span>✅ <span id="cert-levels-done">0</span>/50 Level</span>
+            <span>⭐ <span id="cert-stars-done">0</span>/150 Bintang</span>
+          </div>
+        </div>
+
+        <button onclick="closeCertificateModal()" class="btn-3d btn-purple w-full py-3 px-5 rounded-2xl font-display font-bold text-base mt-3.5">
+          ✨ Tutup Sertifikat
+        </button>
+
+        <footer class="mt-2.5 text-center text-[11px] font-bold text-cherry-900/60 tracking-wide">
+          prompt by jualinjualan @2026
+        </footer>
+      </div>
+    </div>
+
+    <!-- Canvas Konfeti Perayaan -->
+    <canvas id="confetti-canvas" class="pointer-events-none fixed inset-0 z-[60] w-full h-full"></canvas>
+
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. SOUND ENGINE (WEB AUDIO API - SINTETIS TANPA FILE EKSTERNAL)
+     * =========================================================================
+     */
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+
+      init() {
+        if (!this.ctx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) {
+            this.ctx = new AudioContext();
+          }
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+
+      playTone(freq, type = 'sine', duration = 0.15, delay = 0, gainVal = 0.18) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+
+      click() {
+        this.playTone(520, 'triangle', 0.09, 0, 0.15);
+      },
+      snap() {
+        this.playTone(587.33, 'sine', 0.1, 0, 0.18);
+        this.playTone(880, 'sine', 0.14, 0.06, 0.18);
+      },
+      remove() {
+        this.playTone(440, 'triangle', 0.1, 0, 0.14);
+        this.playTone(330, 'triangle', 0.12, 0.05, 0.14);
+      },
+      step() {
+        this.playTone(660, 'sine', 0.12, 0, 0.15);
+      },
+      hint() {
+        this.playTone(784, 'sine', 0.12, 0, 0.16);
+        this.playTone(1046.5, 'sine', 0.2, 0.1, 0.16);
+      },
+      win() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, idx) => {
+          this.playTone(n, 'triangle', 0.22, idx * 0.1, 0.22);
+        });
+      },
+      wrong() {
+        this.playTone(310, 'sawtooth', 0.18, 0, 0.12);
+        this.playTone(250, 'sawtooth', 0.24, 0.14, 0.12);
+      }
+    };
+
+    function toggleSound() {
+      SoundFX.muted = !SoundFX.muted;
+      if (!SoundFX.muted) SoundFX.click();
+      document.querySelectorAll('.sound-toggle-btn').forEach(btn => {
+        btn.textContent = SoundFX.muted ? '🔇' : '🔊';
+      });
+      saveProgress();
+    }
+
+    /**
+     * =========================================================================
+     * 2. DATA KURIKULUM 50 LEVEL KEHIDUPAN SEHARI-HARI ANAK INDONESIA
+     * =========================================================================
+     * Tipe Template Struktur Blok:
+     * - 'IF_THEN'       : [JIKA] slot0 [MAKA] slot1
+     * - 'IF_ELSE'       : [JIKA] slot0 [MAKA] slot1 [JIKA TIDAK] slot2
+     * - 'LOGIC_OP'      : [JIKA] slot0 [slot1: DAN/ATAU] slot2 [MAKA] slot3
+     * - 'DECISION_TREE' : [JIKA] slot0 [MAKA] slot1 [JIKA TIDAK, JIKA] slot2 [MAKA] slot3
+     * - 'MASTERY_CHAIN' : [JIKA] slot0 [slot1: DAN/ATAU] slot2 [MAKA] slot3 [JIKA TIDAK] slot4
+     * - 'LOOP_REPEAT'   : [ULANGI] slot0 [LAKUKAN] slot1
+     * - 'NEGATION_IF'   : [JIKA BUKAN / TIDAK] slot0 [MAKA] slot1 [JIKA TIDAK] slot2
+     * - 'SEQUENCE_3'    : [LANGKAH 1] slot0 -> [LANGKAH 2] slot1 -> [LANGKAH 3] slot2
+     * - 'COMPARE_VAR'   : [JIKA NILAI] slot0 [slot1: OPERATOR] slot2 [MAKA] slot3
+     */
+    const WORLDS = [
+      { id: 1, name: "Fondasi Logika", subtitle: "Level 1–5 • Konsep JIKA - MAKA", icon: "🎯", color: "from-cherry-500 to-apricot-500" },
+      { id: 2, name: "Conditional Logic", subtitle: "Level 6–10 • Pilihan JIKA - MAKA - JIKA TIDAK", icon: "🧠", color: "from-apricot-500 to-butter-500" },
+      { id: 3, name: "Operator Logika", subtitle: "Level 11–15 • Logika Gabungan DAN / ATAU", icon: "🚀", color: "from-turquoise-500 to-turquoise-600" },
+      { id: 4, name: "Decision Tree", subtitle: "Level 16–20 • Pohon Keputusan Bertingkat", icon: "🏆", color: "from-cherry-600 to-cherry-500" },
+      { id: 5, name: "Logika Kombinasi", subtitle: "Level 21–25 • Gabungan DAN/ATAU + JIKA TIDAK", icon: "🌟", color: "from-apricot-600 to-cherry-500" },
+      { id: 6, name: "Perulangan (Loop)", subtitle: "Level 26–30 • Konsep ULANGI & SELAMA", icon: "🔁", color: "from-turquoise-600 to-apricot-500" },
+      { id: 7, name: "Logika Negasi", subtitle: "Level 31–35 • Konsep BUKAN / TIDAK", icon: "🚫", color: "from-cherry-500 to-cherry-700" },
+      { id: 8, name: "Urutan Algoritma", subtitle: "Level 36–40 • Langkah Berurutan (Sequence)", icon: "📋", color: "from-turquoise-500 to-butter-500" },
+      { id: 9, name: "Variabel & Nilai", subtitle: "Level 41–45 • Perbandingan Angka & Skor", icon: "🔢", color: "from-apricot-500 to-cherry-500" },
+      { id: 10, name: "Grand Master", subtitle: "Level 46–50 • Tantangan Dunia Nyata", icon: "👑", color: "from-cherry-600 via-apricot-500 to-turquoise-500" }
+    ];
+
+    const LEVELS = [
+      // ==================== DUNIA 1: FONDASI LOGIKA (1-5) ====================
+      {
+        id: 1, world: 1, title: "Level 1: Hujan Sebelum Sekolah",
+        concept: "JIKA - MAKA (Sebab & Akibat)",
+        emoji: "🌧️",
+        story: "Langit mendung gelap dan mulai turun rintik hujan. Apa yang harus Budi lakukan sebelum berangkat sekolah?",
+        template: "IF_THEN",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_hujan" },
+          { id: "s1", label: "Aksi", expected: "a_payung" }
+        ],
+        blocks: [
+          { id: "c_hujan", type: "cond", text: "🌧️ Turun hujan" },
+          { id: "a_payung", type: "act", text: "☂️ Bawa payung" },
+          { id: "a_kacamata", type: "act", text: "🕶️ Pakai kacamata hitam" },
+          { id: "c_cerah", type: "cond", text: "☀️ Cuaca panas terik" }
+        ],
+        hints: [
+          "Perhatikan cerita: kondisi cuaca saat ini sedang turun hujan.",
+          "Pasang '🌧️ Turun hujan' pada kotak JIKA.",
+          "Jika turun hujan, maka Budi harus '☂️ Bawa payung' agar seragamnya tidak basah!"
+        ],
+        winEmoji: "☂️😄",
+        winText: "Tepat sekali! Dalam coding, kondisi 'Turun hujan' memicu aksi 'Bawa payung'. Budi pun sampai sekolah dengan kering!",
+        wrongText: "Hmm, coba cek lagi hubungan sebab-akibatnya. Kalau hujan turun, benda apa yang melindungi Budi dari air?"
+      },
+      {
+        id: 2, world: 1, title: "Level 2: Lampu Lalu Lintas",
+        concept: "JIKA - MAKA (Aturan Jalan)",
+        emoji: "🚦",
+        story: "Siti sedang bersepeda menuju taman. Di perempatan jalan, lampu lalu lintas menyala warna merah. Apa aturan logikanya?",
+        template: "IF_THEN",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_merah" },
+          { id: "s1", label: "Aksi", expected: "a_berhenti" }
+        ],
+        blocks: [
+          { id: "c_merah", type: "cond", text: "🔴 Lampu menyala merah" },
+          { id: "c_hijau", type: "cond", text: "🟢 Lampu menyala hijau" },
+          { id: "a_berhenti", type: "act", text: "🛑 Berhenti di belakang garis" },
+          { id: "a_ngebut", type: "act", text: "🚲 Kayuh sepeda lebih cepat" }
+        ],
+        hints: [
+          "Lihat warna lampu lalu lintas pada cerita di atas.",
+          "Kotak JIKA diisi dengan '🔴 Lampu menyala merah'.",
+          "Lampu merah artinya semua kendaraan wajib '🛑 Berhenti di belakang garis'."
+        ],
+        winEmoji: "🛑🚲",
+        winText: "Keren! Komputer juga mematuhi aturan pasti seperti lampu lalu lintas: JIKA merah, MAKA berhenti.",
+        wrongText: "Hati-hati di jalan! Lampu merah bukan tanda untuk jalan terus. Coba susun ulang bloknya ya."
+      },
+      {
+        id: 3, world: 1, title: "Level 3: Waktunya Makan Siang",
+        concept: "JIKA - MAKA (Kebersihan)",
+        emoji: "🍛",
+        story: "Ibu sudah menyiapkan nasi goreng lezat di meja makan. Tangan Riko masih kotor setelah bermain bola di halaman.",
+        template: "IF_THEN",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_kotor" },
+          { id: "s1", label: "Aksi", expected: "a_cuci" }
+        ],
+        blocks: [
+          { id: "c_kotor", type: "cond", text: "🖐️ Tangan kotor" },
+          { id: "a_cuci", type: "act", text: "🧼 Cuci tangan pakai sabun" },
+          { id: "a_tidur", type: "act", text: "😴 Langsung tidur siang" },
+          { id: "c_ngantuk", type: "cond", text: "🥱 Mata mengantuk" }
+        ],
+        hints: [
+          "Apa masalah pada tangan Riko sebelum makan?",
+          "Isi kotak JIKA dengan '🖐️ Tangan kotor'.",
+          "Agar kuman hilang sebelum makan, MAKA Riko harus '🧼 Cuci tangan pakai sabun'."
+        ],
+        winEmoji: "🧼✨",
+        winText: "Mantap! Urutan logika yang sehat: JIKA tangan kotor, MAKA cuci tangan pakai sabun sebelum makan.",
+        wrongText: "Wah, kalau tangan kotor langsung melakukan hal lain nanti kumannya ikut masuk. Coba periksa lagi!"
+      },
+      {
+        id: 4, world: 1, title: "Level 4: Baterai Tablet Lemah",
+        concept: "JIKA - MAKA (Perangkat Digital)",
+        emoji: "🪫",
+        story: "Ayu sedang membaca buku cerita digital di tablet. Tiba-tiba muncul tanda baterai merah tinggal 5%!",
+        template: "IF_THEN",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_lowbat" },
+          { id: "s1", label: "Aksi", expected: "a_cas" }
+        ],
+        blocks: [
+          { id: "c_lowbat", type: "cond", text: "🪫 Baterai tinggal 5%" },
+          { id: "a_cas", type: "act", text: "🔌 Hubungkan ke charger" },
+          { id: "a_volume", type: "act", text: "🔊 Besarkan suara maksimal" },
+          { id: "c_penuh", type: "cond", text: "🔋 Baterai penuh 100%" }
+        ],
+        hints: [
+          "Kondisi apa yang terjadi pada tablet Ayu?",
+          "Masukkan '🪫 Baterai tinggal 5%' pada blok JIKA.",
+          "Supaya tablet tidak mati, MAKA Ayu perlu '🔌 Hubungkan ke charger'."
+        ],
+        winEmoji: "🔋⚡",
+        winText: "Cerdas! Sistem di dalam tablet sebenarnya juga memakai kode: JIKA baterai < 10%, MAKA tampilkan peringatan isi daya.",
+        wrongText: "Jika baterai tinggal 5% dan tidak diisi daya, tabletnya akan mati. Pilih aksi yang tepat ya!"
+      },
+      {
+        id: 5, world: 1, title: "Level 5: Tanaman Layu di Teras",
+        concept: "JIKA - MAKA (Merawat Alam)",
+        emoji: "🥀",
+        story: "Tanaman bunga melati milik Nenek terlihat layu dan tanah di potnya sangat kering karena panas matahari.",
+        template: "IF_THEN",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_kering" },
+          { id: "s1", label: "Aksi", expected: "a_siram" }
+        ],
+        blocks: [
+          { id: "c_kering", type: "cond", text: "🏜️ Tanah pot kering" },
+          { id: "a_siram", type: "act", text: "🚿 Siram dengan air secukupnya" },
+          { id: "a_garam", type: "act", text: "🧂 Taburi garam dapur" },
+          { id: "c_banjir", type: "cond", text: "🌊 Pot tergenang air" }
+        ],
+        hints: [
+          "Mengapa tanaman melati Nenek terlihat layu?",
+          "Pasang '🏜️ Tanah pot kering' di bagian JIKA.",
+          "Tanaman butuh air untuk hidup, jadi pilih '🚿 Siram dengan air secukupnya' di bagian MAKA."
+        ],
+        winEmoji: "🌺💧",
+        winText: "Luar biasa! Kamu telah menamatkan Dunia 1: Fondasi Logika JIKA–MAKA dengan sempurna!",
+        wrongText: "Ups, tanaman membutuhkan air segar saat tanahnya kering. Coba perbaiki susunan blokmu!"
+      },
+
+      // ==================== DUNIA 2: CONDITIONAL LOGIC (6-10) ====================
+      {
+        id: 6, world: 2, title: "Level 6: Bekal Sekolah",
+        concept: "JIKA - MAKA - JIKA TIDAK",
+        emoji: "🍱",
+        story: "Jika ibu sudah memasak bekal di dapur, Dimas membawanya ke sekolah. JIKA TIDAK sempat dimasakkan, Dimas membeli roti di kantin.",
+        template: "IF_ELSE",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_bekal" },
+          { id: "s1", label: "Aksi Benar", expected: "a_bawa" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_kantin" }
+        ],
+        blocks: [
+          { id: "c_bekal", type: "cond", text: "🍱 Bekal tersedia di dapur" },
+          { id: "a_bawa", type: "act", text: "🎒 Masukkan bekal ke tas" },
+          { id: "a_kantin", type: "act", text: "🥪 Beli roti di kantin" },
+          { id: "a_puasa", type: "act", text: "🍽️ Tidak makan seharian" }
+        ],
+        hints: [
+          "Blok pertama (JIKA) adalah kondisi utama: '🍱 Bekal tersedia di dapur'.",
+          "Jika kondisi itu benar (MAKA), Dimas akan '🎒 Masukkan bekal ke tas'.",
+          "Jika kondisi itu salah (JIKA TIDAK), Dimas memilih '🥪 Beli roti di kantin'."
+        ],
+        winEmoji: "🎒🥪",
+        winText: "Hebat! Itulah konsep IF-ELSE: komputer punya rencana cadangan ketika kondisi utama tidak terpenuhi.",
+        wrongText: "Perhatikan urutan dua jalurnya: jalur pertama jika bekal ADA, jalur kedua (JIKA TIDAK) adalah rencana cadangannya."
+      },
+      {
+        id: 7, world: 2, title: "Level 7: Main di Luar atau Dalam?",
+        concept: "JIKA - MAKA - JIKA TIDAK",
+        emoji: "⛅",
+        story: "Hari Minggu sore! Jika cuaca cerah, Tari dan teman-teman bermain lompat tali di halaman. JIKA TIDAK cerah, mereka bermain congklak di ruang tamu.",
+        template: "IF_ELSE",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_cerah" },
+          { id: "s1", label: "Aksi Benar", expected: "a_halaman" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_congklak" }
+        ],
+        blocks: [
+          { id: "c_cerah", type: "cond", text: "☀️ Cuaca cerah" },
+          { id: "a_halaman", type: "act", text: "🪢 Main lompat tali di halaman" },
+          { id: "a_congklak", type: "act", text: "🏠 Main congklak di ruang tamu" },
+          { id: "a_berenang", type: "act", text: "🏊 Berenang saat petir" }
+        ],
+        hints: [
+          "Syarat utamanya adalah '☀️ Cuaca cerah'.",
+          "Saat cuaca cerah, permainan dilakukan di luar ('🪢 Main lompat tali di halaman').",
+          "Jika tidak cerah, permainan pindah ke dalam rumah ('🏠 Main congklak di ruang tamu')."
+        ],
+        winEmoji: "🪢🏠",
+        winText: "Bagus sekali! Dengan logika IF-ELSE, rencana bermain tetap seru dalam cuaca apa pun.",
+        wrongText: "Coba cek lagi posisi permainan luar rumah dan dalam rumah. Jangan sampai tertukar ya!"
+      },
+      {
+        id: 8, world: 2, title: "Level 8: Pinjam Buku Perpustakaan",
+        concept: "JIKA - MAKA - JIKA TIDAK",
+        emoji: "📚",
+        story: "Di perpustakaan sekolah, jika kamu membawa kartu anggota, kamu boleh meminjam buku dibawa pulang. JIKA TIDAK bawa kartu, kamu hanya boleh membaca di tempat.",
+        template: "IF_ELSE",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_kartu" },
+          { id: "s1", label: "Aksi Benar", expected: "a_pinjam" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_baca_sini" }
+        ],
+        blocks: [
+          { id: "c_kartu", type: "cond", text: "🪪 Bawa kartu perpustakaan" },
+          { id: "a_pinjam", type: "act", text: "🎒 Pinjam buku bawa pulang" },
+          { id: "a_baca_sini", type: "act", text: "🪑 Baca buku di perpustakaan" },
+          { id: "a_robek", type: "act", text: "✂️ Gunting halaman buku" }
+        ],
+        hints: [
+          "Apa syarat agar boleh meminjam buku pulang? '🪪 Bawa kartu perpustakaan'.",
+          "Jika bawa kartu (MAKA), pilih '🎒 Pinjam buku bawa pulang'.",
+          "Jika lupa bawa kartu (JIKA TIDAK), pilih '🪑 Baca buku di perpustakaan'."
+        ],
+        winEmoji: "📚🪪",
+        winText: "Tepat! Sistem perpustakaan digital juga memakai logika persis seperti yang baru saja kamu buat!",
+        wrongText: "Periksa kembali syarat kartu anggota dan dua pilihan aksinya."
+      },
+      {
+        id: 9, world: 2, title: "Level 9: Memilah Sampah",
+        concept: "JIKA - MAKA - JIKA TIDAK",
+        emoji: "♻️",
+        story: "Ayo jaga kebersihan lingkungan! Jika sampah berasal dari sisa makanan/daun, masukkan ke tong HIJAU (organik). JIKA TIDAK (seperti botol plastik), masukkan ke tong KUNING.",
+        template: "IF_ELSE",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_organik" },
+          { id: "s1", label: "Aksi Benar", expected: "a_hijau" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_kuning" }
+        ],
+        blocks: [
+          { id: "c_organik", type: "cond", text: "🍌 Sampah sisa makanan/daun" },
+          { id: "a_hijau", type: "act", text: "🟢 Masukkan tong HIJAU" },
+          { id: "a_kuning", type: "act", text: "🟡 Masukkan tong KUNING" },
+          { id: "a_sungai", type: "act", text: "🌊 Buang ke selokan" }
+        ],
+        hints: [
+          "Kondisi pertama adalah '🍌 Sampah sisa makanan/daun'.",
+          "Sisa makanan/daun masuk ke tong warna apa? '🟢 Masukkan tong HIJAU'.",
+          "Selain sampah organik (JIKA TIDAK), masukkan ke '🟡 Masukkan tong KUNING'."
+        ],
+        winEmoji: "♻️🌍",
+        winText: "Hebat! Kamu sudah membantu bumi tetap bersih sekaligus menguasai logika percabangan!",
+        wrongText: "Ingat warna tong sampahnya: sisa makanan ke tong HIJAU, plastik ke tong KUNING."
+      },
+      {
+        id: 10, world: 2, title: "Level 10: Lampu Kamar Tidur",
+        concept: "JIKA - MAKA - JIKA TIDAK",
+        emoji: "🛏️",
+        story: "Saat malam tiba, jika Fajar sudah mengantuk dan ingin tidur, ia mematikan lampu utama. JIKA TIDAK mengantuk, ia menyalakan lampu belajar untuk membaca komik.",
+        template: "IF_ELSE",
+        slots: [
+          { id: "s0", label: "Kondisi", expected: "c_tidur" },
+          { id: "s1", label: "Aksi Benar", expected: "a_matikan" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_belajar" }
+        ],
+        blocks: [
+          { id: "c_tidur", type: "cond", text: "😴 Sudah waktunya tidur" },
+          { id: "a_matikan", type: "act", text: "🌑 Matikan lampu kamar" },
+          { id: "a_belajar", type: "act", text: "💡 Nyalakan lampu belajar" },
+          { id: "c_pagi", type: "cond", text: "🐓 Ayam berkokok pagi" }
+        ],
+        hints: [
+          "Kondisi utamanya adalah '😴 Sudah waktunya tidur'.",
+          "Jika sudah waktunya tidur, lampu kamar dimatikan agar hemat listrik ('🌑 Matikan lampu kamar').",
+          "Jika belum tidur (JIKA TIDAK), nyalakan '💡 Nyalakan lampu belajar'."
+        ],
+        winEmoji: "🌙💤",
+        winText: "Selamat! Dunia 2: Conditional Logic berhasil kamu taklukkan! Siap naik level ke operator DAN / ATAU?",
+        wrongText: "Coba periksa lagi: kalau mau tidur lampunya dimatikan atau dinyalakan?"
+      },
+
+      // ==================== DUNIA 3: ADVANCED THINKING (11-15) ====================
+      {
+        id: 11, world: 3, title: "Level 11: Syarat Naik Wahana",
+        concept: "Operator Logika DAN (AND)",
+        emoji: "🎢",
+        story: "Di taman hiburan, pengunjung boleh naik roller coaster hanya jika tinggi badan minimal 120 cm DAN memakai sabuk pengaman. Keduanya wajib terpenuhi!",
+        template: "LOGIC_OP",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_tinggi" },
+          { id: "s1", label: "Penghubung", expected: "op_dan" },
+          { id: "s2", label: "Syarat 2", expected: "c_sabuk" },
+          { id: "s3", label: "Aksi", expected: "a_naik" }
+        ],
+        blocks: [
+          { id: "c_tinggi", type: "cond", text: "📏 Tinggi badan ≥ 120 cm" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "c_sabuk", type: "cond", text: "🦺 Pakai sabuk pengaman" },
+          { id: "a_naik", type: "act", text: "🎢 Boleh naik wahana" }
+        ],
+        hints: [
+          "Karena KEDUA syarat wajib dipenuhi demi keselamatan, gunakan penghubung '🔗 DAN'.",
+          "Syarat 1 adalah '📏 Tinggi badan ≥ 120 cm', dan Syarat 2 adalah '🦺 Pakai sabuk pengaman'.",
+          "Jika kedua syarat terpenuhi, MAKA '🎢 Boleh naik wahana'."
+        ],
+        winEmoji: "🎢🎉",
+        winText: "Brilian! Operator DAN (AND) bernilai benar HANYA JIKA semua syarat di kiri dan kanannya benar!",
+        wrongText: "Ingat, untuk naik wahana keselamatan itu nomor satu: kedua syarat harus terpenuhi bersamaan (pakai DAN)."
+      },
+      {
+        id: 12, world: 3, title: "Level 12: Masuk Rumah Terkunci",
+        concept: "Operator Logika ATAU (OR)",
+        emoji: "🏡",
+        story: "Pulang sekolah, Rani ingin masuk ke rumah. Ia bisa membuka pintu jika membawa kunci cadangan ATAU ada Ibu di dalam rumah yang membukakan pintu.",
+        template: "LOGIC_OP",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_kunci" },
+          { id: "s1", label: "Penghubung", expected: "op_atau" },
+          { id: "s2", label: "Syarat 2", expected: "c_ibu" },
+          { id: "s3", label: "Aksi", expected: "a_masuk" }
+        ],
+        blocks: [
+          { id: "c_kunci", type: "cond", text: "🔑 Bawa kunci rumah" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "c_ibu", type: "cond", text: "👩 Ada Ibu di rumah" },
+          { id: "a_masuk", type: "act", text: "🚪 Bisa masuk ke rumah" }
+        ],
+        hints: [
+          "Rani tidak butuh keduanya sekaligus—cukup salah satu saja! Jadi pakai '🔀 ATAU'.",
+          "Pasang '🔑 Bawa kunci rumah' dan '👩 Ada Ibu di rumah' di sebelah kiri dan kanan ATAU.",
+          "Maka hasilnya Rani '🚪 Bisa masuk ke rumah'."
+        ],
+        winEmoji: "🔑🚪",
+        winText: "Cerdas! Operator ATAU (OR) bernilai benar jika SALAH SATU syaratnya terpenuhi.",
+        wrongText: "Coba pikirkan: apakah Rani harus bawa kunci kalau Ibu sudah membukakan pintu dari dalam? Cukup salah satu (ATAU)!"
+      },
+      {
+        id: 13, world: 3, title: "Level 13: Kirim Pesan ke Nenek",
+        concept: "Operator Logika DAN (AND)",
+        emoji: "📱",
+        story: "Ayah ingin mengirim foto cucunya lewat aplikasi chat. Pesan baru bisa terkirim jika HP tersambung internet DAN nomor tujuan benar.",
+        template: "LOGIC_OP",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_internet" },
+          { id: "s1", label: "Penghubung", expected: "op_dan" },
+          { id: "s2", label: "Syarat 2", expected: "c_nomor" },
+          { id: "s3", label: "Aksi", expected: "a_kirim" }
+        ],
+        blocks: [
+          { id: "c_internet", type: "cond", text: "📶 HP tersambung internet" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "c_nomor", type: "cond", text: "📞 Nomor tujuan benar" },
+          { id: "a_kirim", type: "act", text: "📨 Foto berhasil terkirim" }
+        ],
+        hints: [
+          "Kalau internet ada tapi nomor salah, pesan tidak sampai. Kalau nomor benar tapi tidak ada internet, pesan juga gagal!",
+          "Artinya kedua syarat harus terpenuhi: gunakan operator '🔗 DAN'.",
+          "Susun: Internet DAN Nomor benar -> Foto berhasil terkirim."
+        ],
+        winEmoji: "📨👵",
+        winText: "Tepat sasaran! Kamu mulai berpikir persis seperti insinyur pembuat aplikasi chat!",
+        wrongText: "Pesan tidak bisa terkirim jika salah satu syarat hilang. Gunakan operator penghubung yang mewajibkan keduanya."
+      },
+      {
+        id: 14, world: 3, title: "Level 14: Diskon Toko Buku",
+        concept: "Operator Logika ATAU (OR)",
+        emoji: "🏷️",
+        story: "Toko buku memberi stiker gratis kepada pembeli yang berulang tahun hari ini ATAU membeli minimal 3 buku cerita.",
+        template: "LOGIC_OP",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_ultah" },
+          { id: "s1", label: "Penghubung", expected: "op_atau" },
+          { id: "s2", label: "Syarat 2", expected: "c_3buku" },
+          { id: "s3", label: "Aksi", expected: "a_stiker" }
+        ],
+        blocks: [
+          { id: "c_ultah", type: "cond", text: "🎂 Hari ini ulang tahun" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "c_3buku", type: "cond", text: "📚 Beli minimal 3 buku" },
+          { id: "a_stiker", type: "act", text: "🌟 Dapat stiker gratis" }
+        ],
+        hints: [
+          "Pembeli cukup memenuhi salah satu promo untuk dapat stiker.",
+          "Gunakan penghubung '🔀 ATAU' di antara dua syarat promo.",
+          "Hasilnya adalah '🌟 Dapat stiker gratis'."
+        ],
+        winEmoji: "🌟📖",
+        winText: "Keren! Mesin kasir di toko modern menggunakan logika ATAU seperti ini untuk menghitung promo otomatis.",
+        wrongText: "Lihat kata kunci di cerita: pembeli cukup memenuhi salah satu syarat untuk mendapat stiker gratis."
+      },
+      {
+        id: 15, world: 3, title: "Level 15: Es Krim Tidak Meleleh",
+        concept: "Operator Logika DAN (AND)",
+        emoji: "🍨",
+        story: "Bima membeli es krim cokelat. Es krim tetap beku dan nikmat jika disimpan di dalam freezer DAN pintu kulkas tertutup rapat.",
+        template: "LOGIC_OP",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_freezer" },
+          { id: "s1", label: "Penghubung", expected: "op_dan" },
+          { id: "s2", label: "Syarat 2", expected: "c_rapat" },
+          { id: "s3", label: "Aksi", expected: "a_beku" }
+        ],
+        blocks: [
+          { id: "c_freezer", type: "cond", text: "❄️ Taruh di dalam freezer" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "c_rapat", type: "cond", text: "🚪 Pintu kulkas rapat" },
+          { id: "a_beku", type: "act", text: "🍦 Es krim tetap beku" }
+        ],
+        hints: [
+          "Kalau ditaruh di freezer tapi pintu kulkas terbuka lebar, es krim tetap meleleh!",
+          "Jadi kedua kondisi wajib terjadi bersamaan memakai '🔗 DAN'.",
+          "Susun: Freezer DAN Pintu rapat -> Es krim tetap beku."
+        ],
+        winEmoji: "🍦😋",
+        winText: "Luar biasa! Dunia 3: Operator Logika DAN & ATAU sudah kamu kuasai sepenuhnya!",
+        wrongText: "Ingat, kalau pintu kulkas terbuka, freezer tidak akan dingin. Keduanya harus terpenuhi!"
+      },
+
+      // ==================== DUNIA 4: EXPERT LEVEL (16-20) ====================
+      {
+        id: 16, world: 4, title: "Level 16: Memilih Transportasi",
+        concept: "Pohon Keputusan (ELSE-IF)",
+        emoji: "🚲",
+        story: "Jarak sekolah Dito cukup dekat. Jika jaraknya kurang dari 1 km, Dito jalan kaki. JIKA TIDAK, jika jaraknya 1–3 km, Dito naik sepeda.",
+        template: "DECISION_TREE",
+        slots: [
+          { id: "s0", label: "Kondisi 1", expected: "c_1km" },
+          { id: "s1", label: "Aksi 1", expected: "a_jalan" },
+          { id: "s2", label: "Kondisi 2", expected: "c_3km" },
+          { id: "s3", label: "Aksi 2", expected: "a_sepeda" }
+        ],
+        blocks: [
+          { id: "c_1km", type: "cond", text: "👣 Jarak < 1 km (dekat)" },
+          { id: "a_jalan", type: "act", text: "🚶 Jalan kaki santai" },
+          { id: "c_3km", type: "cond", text: "🛣️ Jarak 1–3 km (sedang)" },
+          { id: "a_sepeda", type: "act", text: "🚲 Naik sepeda" }
+        ],
+        hints: [
+          "Cabang pertama mengecek jarak paling dekat: '👣 Jarak < 1 km (dekat)' -> '🚶 Jalan kaki santai'.",
+          "Cabang kedua (JIKA TIDAK, JIKA) mengecek jarak sedang: '🛣️ Jarak 1–3 km (sedang)'.",
+          "Untuk jarak 1–3 km, aksinya adalah '🚲 Naik sepeda'."
+        ],
+        winEmoji: "🚶🚲",
+        winText: "Hebat! Kamu baru saja menyusun Pohon Keputusan (ELSE-IF) yang digunakan aplikasi peta navigasi!",
+        wrongText: "Perhatikan urutan dua kondisinya: pertama cek jarak < 1 km, kedua cek jarak 1–3 km."
+      },
+      {
+        id: 17, world: 4, title: "Level 17: Nilai Ulangan Matematika",
+        concept: "Pohon Keputusan (ELSE-IF)",
+        emoji: "📝",
+        story: "Bu Guru membuat program penilaian otomatis: Jika nilai ≥ 90, tampilkan 'Sangat Baik'. JIKA TIDAK, jika nilai ≥ 75, tampilkan 'Sudah Lulus'.",
+        template: "DECISION_TREE",
+        slots: [
+          { id: "s0", label: "Kondisi 1", expected: "c_90" },
+          { id: "s1", label: "Aksi 1", expected: "a_sangat_baik" },
+          { id: "s2", label: "Kondisi 2", expected: "c_75" },
+          { id: "s3", label: "Aksi 2", expected: "a_lulus" }
+        ],
+        blocks: [
+          { id: "c_90", type: "cond", text: "💯 Nilai ≥ 90" },
+          { id: "a_sangat_baik", type: "act", text: "🏅 Tampilkan: Sangat Baik" },
+          { id: "c_75", type: "cond", text: "📊 Nilai ≥ 75" },
+          { id: "a_lulus", type: "act", text: "✅ Tampilkan: Sudah Lulus" }
+        ],
+        hints: [
+          "Urutan pengecekan dimulai dari nilai tertinggi dulu: '💯 Nilai ≥ 90'.",
+          "Jika nilai ≥ 90, tampilkan '🏅 Tampilkan: Sangat Baik'.",
+          "Cabang berikutnya mengecek '📊 Nilai ≥ 75' dengan hasil '✅ Tampilkan: Sudah Lulus'."
+        ],
+        winEmoji: "🏅📊",
+        winText: "Sempurna! Aplikasi rapor sekolah di seluruh dunia bekerja menggunakan logika bertingkat seperti ini.",
+        wrongText: "Coba pasangkan setiap batas nilai dengan predikat tulisan yang sesuai."
+      },
+      {
+        id: 18, world: 4, title: "Level 18: Robot Penyiram Taman",
+        concept: "Pohon Keputusan (Otomasi)",
+        emoji: "🤖",
+        story: "Kamu memprogram robot kebun! Jika tanah sangat kering, siram air banyak. JIKA TIDAK, jika tanah agak lembap, semprotkan kabut air tipis.",
+        template: "DECISION_TREE",
+        slots: [
+          { id: "s0", label: "Kondisi 1", expected: "c_sangat_kering" },
+          { id: "s1", label: "Aksi 1", expected: "a_siram_banyak" },
+          { id: "s2", label: "Kondisi 2", expected: "c_lembap" },
+          { id: "s3", label: "Aksi 2", expected: "a_kabut" }
+        ],
+        blocks: [
+          { id: "c_sangat_kering", type: "cond", text: "🏜️ Tanah sangat kering" },
+          { id: "a_siram_banyak", type: "act", text: "💦 Siram air banyak" },
+          { id: "c_lembap", type: "cond", text: "🌱 Tanah agak lembap" },
+          { id: "a_kabut", type: "act", text: "🌫️ Semprot kabut air tipis" }
+        ],
+        hints: [
+          "Kondisi pertama adalah saat tanah benar-benar kering ('🏜️ Tanah sangat kering').",
+          "Saat sangat kering, robot harus melakukan '💦 Siram air banyak'.",
+          "Jika tanah hanya agak lembap, cukup '🌫️ Semprot kabut air tipis'."
+        ],
+        winEmoji: "🤖🌱",
+        winText: "Keren banget! Sensor pertanian pintar memakai logika bertingkat untuk menghemat air.",
+        wrongText: "Cocokkan tingkat kekeringan tanah dengan jumlah air yang disiram robot."
+      },
+      {
+        id: 19, world: 4, title: "Level 19: Termometer Kesehatan",
+        concept: "Pohon Keputusan (Kesehatan)",
+        emoji: "🌡️",
+        story: "Perawat UKS memeriksa suhu tubuh siswa: Jika suhu > 38°C, siswa istirahat di ruang UKS. JIKA TIDAK, jika suhu normal (36–37°C), siswa boleh ikut olahraga.",
+        template: "DECISION_TREE",
+        slots: [
+          { id: "s0", label: "Kondisi 1", expected: "c_demam" },
+          { id: "s1", label: "Aksi 1", expected: "a_uks" },
+          { id: "s2", label: "Kondisi 2", expected: "c_normal" },
+          { id: "s3", label: "Aksi 2", expected: "a_olahraga" }
+        ],
+        blocks: [
+          { id: "c_demam", type: "cond", text: "🤒 Suhu tubuh > 38°C" },
+          { id: "a_uks", type: "act", text: "🛏️ Istirahat di ruang UKS" },
+          { id: "c_normal", type: "cond", text: "😊 Suhu normal 36–37°C" },
+          { id: "a_olahraga", type: "act", text: "⚽ Boleh ikut olahraga" }
+        ],
+        hints: [
+          "Kondisi 1 adalah suhu tinggi demam: '🤒 Suhu tubuh > 38°C'.",
+          "Jika demam, aksinya adalah '🛏️ Istirahat di ruang UKS'.",
+          "Jika suhu normal ('😊 Suhu normal 36–37°C'), maka '⚽ Boleh ikut olahraga'."
+        ],
+        winEmoji: "🩺😊",
+        winText: "Tepat sekali! Kamu membuat keputusan kesehatan yang bijak dan terstruktur.",
+        wrongText: "Jangan sampai siswa yang demam disuruh olahraga ya! Periksa lagi pasangan kondisi dan aksinya."
+      },
+      {
+        id: 20, world: 4, title: "Level 20: Lampu Taman Otomatis",
+        concept: "Pohon Keputusan (Smart Home)",
+        emoji: "🏡",
+        story: "Lampu pintar di teras rumah bekerja otomatis: Jika hari sudah malam gelap, nyalakan lampu terang. JIKA TIDAK, jika cuaca mendung sore, nyalakan lampu redup.",
+        template: "DECISION_TREE",
+        slots: [
+          { id: "s0", label: "Kondisi 1", expected: "c_malam" },
+          { id: "s1", label: "Aksi 1", expected: "a_terang" },
+          { id: "s2", label: "Kondisi 2", expected: "c_mendung" },
+          { id: "s3", label: "Aksi 2", expected: "a_redup" }
+        ],
+        blocks: [
+          { id: "c_malam", type: "cond", text: "🌃 Hari sudah malam gelap" },
+          { id: "a_terang", type: "act", text: "🔆 Nyalakan lampu terang" },
+          { id: "c_mendung", type: "cond", text: "🌥️ Cuaca mendung sore" },
+          { id: "a_redup", type: "act", text: "🕯️ Nyalakan lampu redup" }
+        ],
+        hints: [
+          "Saat '🌃 Hari sudah malam gelap', lampu harus menyala paling terang.",
+          "Pasang '🔆 Nyalakan lampu terang' di aksi pertama.",
+          "Saat '🌥️ Cuaca mendung sore', cukup '🕯️ Nyalakan lampu redup' untuk hemat energi."
+        ],
+        winEmoji: "🔆🏡",
+        winText: "Selamat! Dunia 4: Expert Level selesai! Sekarang bersiaplah menghadapi 5 tantangan terakhir di Dunia Mastery!",
+        wrongText: "Coba periksa lagi tingkat keterangan lampu untuk malam hari dan sore mendung."
+      },
+
+      // ==================== DUNIA 5: MASTERY (21-25) ====================
+      {
+        id: 21, world: 5, title: "Level 21: Berangkat Lomba Cerdas Cermat",
+        concept: "Kombinasi DAN + JIKA TIDAK",
+        emoji: "🏆",
+        story: "Tim sekolah akan masuk ruang lomba jika seluruh anggota sudah hadir DAN membawa kartu peserta. JIKA TIDAK, tim menunggu di ruang tunggu panitia.",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_hadir" },
+          { id: "s1", label: "Operator", expected: "op_dan" },
+          { id: "s2", label: "Syarat 2", expected: "c_kartu_lomba" },
+          { id: "s3", label: "Aksi Benar", expected: "a_masuk_lomba" },
+          { id: "s4", label: "Aksi Lainnya", expected: "a_tunggu" }
+        ],
+        blocks: [
+          { id: "c_hadir", type: "cond", text: "👨‍👩‍👧 Semua anggota hadir" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "c_kartu_lomba", type: "cond", text: "🪪 Bawa kartu peserta" },
+          { id: "a_masuk_lomba", type: "act", text: "🎤 Masuk ruang lomba" },
+          { id: "a_tunggu", type: "act", text: "🪑 Tunggu di ruang panitia" }
+        ],
+        hints: [
+          "Kedua syarat lomba wajib lengkap sebelum masuk: gunakan '🔗 DAN'.",
+          "Susun syaratnya: '👨‍👩‍👧 Semua anggota hadir' DAN '🪪 Bawa kartu peserta'.",
+          "Jika lengkap MAKA '🎤 Masuk ruang lomba', JIKA TIDAK maka '🪑 Tunggu di ruang panitia'."
+        ],
+        winEmoji: "🏆🎤",
+        winText: "Luar biasa! Kamu menggabungkan operator logika AND dan percabangan IF-ELSE dalam satu alur utuh!",
+        wrongText: "Periksa kembali: syarat masuk lomba harus lengkap keduanya (DAN), serta bedakan aksi masuk dan menunggu."
+      },
+      {
+        id: 22, world: 5, title: "Level 22: Alarm Banjir Kampung",
+        concept: "Kombinasi ATAU + JIKA TIDAK",
+        emoji: "🌊",
+        story: "Sistem peringatan dini sungai: Jika tinggi air sungai melewati batas bahaya ATAU hujan deras turun lebih dari 3 jam, bunyikan sirine peringatan. JIKA TIDAK, tampilkan status 'Aman'.",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_air_tinggi" },
+          { id: "s1", label: "Operator", expected: "op_atau" },
+          { id: "s2", label: "Syarat 2", expected: "c_hujan_3jam" },
+          { id: "s3", label: "Aksi Bahaya", expected: "a_sirine" },
+          { id: "s4", label: "Aksi Aman", expected: "a_aman" }
+        ],
+        blocks: [
+          { id: "c_air_tinggi", type: "cond", text: "📏 Air sungai batas bahaya" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "c_hujan_3jam", type: "cond", text: "⛈️ Hujan deras > 3 jam" },
+          { id: "a_sirine", type: "act", text: "🚨 Bunyikan sirine warga" },
+          { id: "a_aman", type: "act", text: "✅ Tampilkan status: Aman" }
+        ],
+        hints: [
+          "Demi keselamatan warga, salah satu tanda bahaya saja sudah cukup memicu alarm: gunakan '🔀 ATAU'.",
+          "Jika salah satu kondisi bahaya terjadi, MAKA '🚨 Bunyikan sirine warga'.",
+          "Jika tidak ada tanda bahaya (JIKA TIDAK), maka '✅ Tampilkan status: Aman'."
+        ],
+        winEmoji: "🚨🛡️",
+        winText: "Hebat! Logika seperti inilah yang menyelamatkan banyak orang pada sistem peringatan bencana modern.",
+        wrongText: "Ingat, alarm bahaya tidak boleh menunggu dua-duanya terjadi—salah satu tanda bahaya sudah cukup (ATAU)."
+      },
+      {
+        id: 23, world: 5, title: "Level 23: Mesin Penjual Minuman",
+        concept: "Kombinasi DAN + JIKA TIDAK",
+        emoji: "🥤",
+        story: "Mesin otomatis di stasiun mengeluarkan botol air mineral hanya jika uang yang dimasukkan cukup DAN stok botol masih tersedia. JIKA TIDAK, mesin mengembalikan uang pembeli.",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_uang" },
+          { id: "s1", label: "Operator", expected: "op_dan" },
+          { id: "s2", label: "Syarat 2", expected: "c_stok" },
+          { id: "s3", label: "Aksi Sukses", expected: "a_keluar_botol" },
+          { id: "s4", label: "Aksi Gagal", expected: "a_kembali_uang" }
+        ],
+        blocks: [
+          { id: "c_uang", type: "cond", text: "💵 Uang pembayaran cukup" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "c_stok", type: "cond", text: "🍾 Stok botol tersedia" },
+          { id: "a_keluar_botol", type: "act", text: "🥤 Keluarkan botol minuman" },
+          { id: "a_kembali_uang", type: "act", text: "🪙 Kembalikan uang pembeli" }
+        ],
+        hints: [
+          "Mesin hanya boleh mengeluarkan minuman jika uang cukup DAN stok botol ada.",
+          "Jika kedua syarat terpenuhi, MAKA '🥤 Keluarkan botol minuman'.",
+          "Jika salah satu gagal (uang kurang atau stok habis), JIKA TIDAK maka '🪙 Kembalikan uang pembeli'."
+        ],
+        winEmoji: "🥤🪙",
+        winText: "Brilian! Kamu baru saja menulis logika asli sebuah Vending Machine!",
+        wrongText: "Bayangkan kalau stok botol habis tapi uang tidak dikembalikan—pembeli pasti sedih! Cek lagi blok DAN & JIKA TIDAK."
+      },
+      {
+        id: 24, world: 5, title: "Level 24: Gerbang Parkir Otomatis",
+        concept: "Kombinasi ATAU + JIKA TIDAK",
+        emoji: "🚗",
+        story: "Palang pintu parkir sekolah terbuka otomatis jika mobil menempelkan kartu langganan guru ATAU mengambil karcis parkir tamu. JIKA TIDAK, palang pintu tetap tertutup.",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_kartu_guru" },
+          { id: "s1", label: "Operator", expected: "op_atau" },
+          { id: "s2", label: "Syarat 2", expected: "c_karcis" },
+          { id: "s3", label: "Aksi Buka", expected: "a_buka_palang" },
+          { id: "s4", label: "Aksi Tutup", expected: "a_tutup_palang" }
+        ],
+        blocks: [
+          { id: "c_kartu_guru", type: "cond", text: "💳 Tempel kartu guru" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "c_karcis", type: "cond", text: "🎟️ Ambil karcis tamu" },
+          { id: "a_buka_palang", type: "act", text: "🚧 Buka palang pintu" },
+          { id: "a_tutup_palang", type: "act", text: "⛔ Palang tetap tertutup" }
+        ],
+        hints: [
+          "Pengendara cukup pakai kartu guru ATAU karcis tamu untuk masuk.",
+          "Jika salah satu terpenuhi, MAKA '🚧 Buka palang pintu'.",
+          "Jika tidak keduanya (JIKA TIDAK), maka '⛔ Palang tetap tertutup'."
+        ],
+        winEmoji: "🚗🚧",
+        winText: "Satu langkah lagi menuju gelar Master Logika Pemula! Kamu keren sekali!",
+        wrongText: "Periksa operatornya: pengendara tidak perlu punya kartu guru dan karcis sekaligus, cukup salah satu (ATAU)."
+      },
+      {
+        id: 25, world: 5, title: "Level 25: Misi Roket Luar Angkasa!",
+        concept: "Kombinasi DAN + JIKA TIDAK",
+        emoji: "🚀",
+        story: "Roket Nusantara siap meluncur ke stasiun antariksa jika tangki bahan bakar penuh DAN cuaca pusat peluncuran cerah. JIKA TIDAK, tunda peluncuran demi keselamatan astronaut!",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_bbm" },
+          { id: "s1", label: "Operator", expected: "op_dan" },
+          { id: "s2", label: "Syarat 2", expected: "c_cuaca_roket" },
+          { id: "s3", label: "Aksi Luncur", expected: "a_luncur" },
+          { id: "s4", label: "Aksi Tunda", expected: "a_tunda" }
+        ],
+        blocks: [
+          { id: "c_bbm", type: "cond", text: "⛽ Bahan bakar roket 100%" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "c_cuaca_roket", type: "cond", text: "🌤️ Cuaca peluncuran cerah" },
+          { id: "a_luncur", type: "act", text: "🚀 Luncurkan roket ke orbit!" },
+          { id: "a_tunda", type: "act", text: "⏳ Tunda peluncuran roket" }
+        ],
+        hints: [
+          "Peluncuran roket membutuhkan kedua syarat mutlak: gunakan '🔗 DAN'.",
+          "Susun: '⛽ Bahan bakar roket 100%' DAN '🌤️ Cuaca peluncuran cerah'.",
+          "Jika siap MAKA '🚀 Luncurkan roket ke orbit!', JIKA TIDAK maka '⏳ Tunda peluncuran roket'."
+        ],
+        winEmoji: "🚀🌟👨‍🚀",
+        winText: "Luar biasa! Kamu telah menamatkan separuh perjalanan (25 Level)! Sekarang bersiap masuk ke Dunia 6: Perulangan (Loop)!",
+        wrongText: "Keselamatan astronaut adalah yang utama! Pastikan bahan bakar penuh DAN cuaca cerah sebelum meluncur."
+      },
+
+      // ==================== DUNIA 6: PERULANGAN / LOOP (26-30) ====================
+      {
+        id: 26, world: 6, title: "Level 26: Menyiram 4 Pot Bunga",
+        concept: "Perulangan (LOOP / ULANGI)",
+        emoji: "🌻",
+        story: "Di beranda rumah ada 4 pot bunga matahari berjajar. Daripada menulis perintah satu per satu, gunakan blok ULANGI agar robot menyiram setiap pot!",
+        template: "LOOP_REPEAT",
+        slots: [
+          { id: "s0", label: "Jumlah / Kondisi Ulang", expected: "lp_4kali" },
+          { id: "s1", label: "Aksi Diulang", expected: "a_siram_pot" }
+        ],
+        blocks: [
+          { id: "lp_4kali", type: "loop", text: "🔁 Sebanyak 4 kali" },
+          { id: "lp_1kali", type: "loop", text: "1️⃣ Sebanyak 1 kali" },
+          { id: "a_siram_pot", type: "act", text: "🚿 Siram 1 pot & geser" },
+          { id: "a_petik", type: "act", text: "✂️ Cabut semua bunga" }
+        ],
+        hints: [
+          "Konsep Loop (Perulangan) membuat kode lebih singkat dengan mengulang aksi yang sama.",
+          "Ada 4 pot bunga di beranda, jadi pilih '🔁 Sebanyak 4 kali'.",
+          "Aksi yang diulang adalah '🚿 Siram 1 pot & geser'."
+        ],
+        winEmoji: "🌻💦✨",
+        winText: "Keren! Programmer profesional memakai Loop agar tidak perlu menulis kode yang sama berulang-ulang.",
+        wrongText: "Hitung jumlah pot bunganya: ada 4 pot yang harus disiram satu per satu!"
+      },
+      {
+        id: 27, world: 6, title: "Level 27: Lompat Tali 10 Kali",
+        concept: "Perulangan (LOOP / ULANGI)",
+        emoji: "🪢",
+        story: "Saat pelajaran olahraga, Pak Guru meminta siswa melakukan pemanasan lompat tali sebanyak 10 lompatan berturut-turut.",
+        template: "LOOP_REPEAT",
+        slots: [
+          { id: "s0", label: "Jumlah / Kondisi Ulang", expected: "lp_10kali" },
+          { id: "s1", label: "Aksi Diulang", expected: "a_lompat" }
+        ],
+        blocks: [
+          { id: "lp_10kali", type: "loop", text: "🔁 Sebanyak 10 kali" },
+          { id: "lp_100kali", type: "loop", text: "🔁 Sebanyak 100 kali" },
+          { id: "a_lompat", type: "act", text: "🦘 Lompat 1 kali" },
+          { id: "a_duduk", type: "act", text: "🪑 Duduk istirahat" }
+        ],
+        hints: [
+          "Berapa kali lompatan yang diminta Pak Guru? 10 kali!",
+          "Pasang '🔁 Sebanyak 10 kali' di bagian ULANGI.",
+          "Aksi yang dilakukan tiap putaran adalah '🦘 Lompat 1 kali'."
+        ],
+        winEmoji: "🦘🏅",
+        winText: "Mantap! 10 lompatan berhasil dijalankan dalam satu blok perulangan yang rapi!",
+        wrongText: "Perhatikan angka target dari Pak Guru: 10 lompatan pemanasan."
+      },
+      {
+        id: 28, world: 6, title: "Level 28: Mencuci Tumpukan Piring",
+        concept: "Perulangan Kondisi (SELAMA / WHILE)",
+        emoji: "🍽️",
+        story: "Setelah acara makan keluarga, ada tumpukan piring di bak cuci. Teruslah mencuci SELAMA masih ada piring yang kotor!",
+        template: "LOOP_REPEAT",
+        slots: [
+          { id: "s0", label: "Jumlah / Kondisi Ulang", expected: "lp_piring" },
+          { id: "s1", label: "Aksi Diulang", expected: "a_cuci_piring" }
+        ],
+        blocks: [
+          { id: "lp_piring", type: "loop", text: "🔄 SELAMA ada piring kotor" },
+          { id: "lp_bersih", type: "loop", text: "🔄 SELAMA piring sudah bersih" },
+          { id: "a_cuci_piring", type: "act", text: "🧽 Sabuni & bilas 1 piring" },
+          { id: "a_tumpuk", type: "act", text: "🍽️ Tambah piring kotor" }
+        ],
+        hints: [
+          "Kadang kita tidak tahu jumlah pastinya, jadi kita pakai perulangan SELAMA (While Loop).",
+          "Ulangi pencucian '🔄 SELAMA ada piring kotor'.",
+          "Setiap kali mengulang, lakukan '🧽 Sabuni & bilas 1 piring' sampai habis."
+        ],
+        winEmoji: "🍽️✨",
+        winText: "Hebat! Itulah While Loop: komputer terus bekerja selama syaratnya masih terpenuhi, lalu berhenti otomatis saat selesai!",
+        wrongText: "Coba cek: kita mencuci piring selama piringnya masih kotor atau sudah bersih?"
+      },
+      {
+        id: 29, world: 6, title: "Level 29: Mengisi Botol Air Minum",
+        concept: "Perulangan Kondisi (SELAMA / WHILE)",
+        emoji: "🫗",
+        story: "Kania mengisi botol minumnya dari dispenser. Tekan keran air SELAMA botol belum penuh agar airnya tidak meluap tumpah!",
+        template: "LOOP_REPEAT",
+        slots: [
+          { id: "s0", label: "Jumlah / Kondisi Ulang", expected: "lp_belum_penuh" },
+          { id: "s1", label: "Aksi Diulang", expected: "a_isi_air" }
+        ],
+        blocks: [
+          { id: "lp_belum_penuh", type: "loop", text: "🔄 SELAMA botol belum penuh" },
+          { id: "lp_tumpah", type: "loop", text: "🔄 SELAMA air meluap" },
+          { id: "a_isi_air", type: "act", text: "💧 Alirkan air ke botol" },
+          { id: "a_tutup", type: "act", text: "🔒 Tutup botol rapat" }
+        ],
+        hints: [
+          "Air harus terus mengalir sampai botol terisi penuh.",
+          "Jadi kondisinya adalah '🔄 SELAMA botol belum penuh'.",
+          "Aksi yang diulang adalah '💧 Alirkan air ke botol'."
+        ],
+        winEmoji: "💧🥤",
+        winText: "Tepat sekali! Begitu botol penuh, perulangan berhenti otomatis sehingga meja tetap kering.",
+        wrongText: "Jika keran ditekan saat air sudah meluap, lantainya akan basah. Pilih kondisi sebelum penuh!"
+      },
+      {
+        id: 30, world: 6, title: "Level 30: Mengumpulkan Koin Game",
+        concept: "Perulangan Kondisi (SELAMA / WHILE)",
+        emoji: "🪙",
+        story: "Karakter game berjalan maju di jalur lurus. Jalankan perintah maju SELAMA belum mencapai garis finis di ujung jalan!",
+        template: "LOOP_REPEAT",
+        slots: [
+          { id: "s0", label: "Jumlah / Kondisi Ulang", expected: "lp_finis" },
+          { id: "s1", label: "Aksi Diulang", expected: "a_maju" }
+        ],
+        blocks: [
+          { id: "lp_finis", type: "loop", text: "🔄 SELAMA belum garis finis" },
+          { id: "lp_kalah", type: "loop", text: "🔄 SELAMA game berakhir" },
+          { id: "a_maju", type: "act", text: "🏃 Maju 1 langkah & ambil koin" },
+          { id: "a_mundur", type: "act", text: "🔙 Jalan mundur ke awal" }
+        ],
+        hints: [
+          "Karakter terus bergerak hingga menyentuh garis akhir.",
+          "Pasang '🔄 SELAMA belum garis finis' pada blok ULANGI.",
+          "Aksinya adalah '🏃 Maju 1 langkah & ambil koin'."
+        ],
+        winEmoji: "🏁🪙🎉",
+        winText: "Selamat! Dunia 6: Perulangan (Loop) sudah kamu kuasai! Sekarang kita belajar Logika Negasi (BUKAN/TIDAK)!",
+        wrongText: "Arahkan karakter maju terus sampai mencapai garis finis ya!"
+      },
+
+      // ==================== DUNIA 7: LOGIKA NEGASI (31-35) ====================
+      {
+        id: 31, world: 7, title: "Level 31: Seragam Sekolah vs Baju Bebas",
+        concept: "Logika Negasi (BUKAN / NOT)",
+        emoji: "🎒",
+        story: "Logika Negasi membalikkan keadaan! Jika hari ini BUKAN hari Minggu, siswa memakai seragam sekolah. JIKA TIDAK (berarti hari Minggu), pakai baju santai di rumah.",
+        template: "NEGATION_IF",
+        slots: [
+          { id: "s0", label: "Kondisi Dibalik", expected: "c_minggu" },
+          { id: "s1", label: "Aksi jika BUKAN", expected: "a_seragam" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_santai" }
+        ],
+        blocks: [
+          { id: "c_minggu", type: "cond", text: "📅 Hari Minggu / Libur" },
+          { id: "a_seragam", type: "act", text: "👕 Pakai seragam sekolah" },
+          { id: "a_santai", type: "act", text: "🩳 Pakai baju santai" },
+          { id: "c_hujan2", type: "cond", text: "🌧️ Hujan gerimis" }
+        ],
+        hints: [
+          "Perhatikan kata 'JIKA BUKAN' di depan slot pertama! Jadi slot pertama diisi '📅 Hari Minggu / Libur'.",
+          "Jika BUKAN hari Minggu (artinya Senin–Sabtu), maka '👕 Pakai seragam sekolah'.",
+          "Jika ternyata hari Minggu (JIKA TIDAK), maka '🩳 Pakai baju santai'."
+        ],
+        winEmoji: "👕🎒",
+        winText: "Cerdas! Dalam coding, operator NOT (BUKAN) membalikkan kondisi Benar menjadi Salah, dan Salah menjadi Benar.",
+        wrongText: "Baca kalimatnya pelan-pelan: 'JIKA BUKAN [Hari Minggu], MAKA pakai seragam sekolah'."
+      },
+      {
+        id: 32, world: 7, title: "Level 32: Saklar Lampu Ruang Tamu",
+        concept: "Logika Negasi (TIDAK / NOT)",
+        emoji: "💡",
+        story: "Nenek masuk ke ruang tamu yang gelap. Jika lampu ruangan TIDAK menyala, Nenek menekan saklar untuk menyalakannya. JIKA TIDAK (sudah menyala), biarkan saja.",
+        template: "NEGATION_IF",
+        slots: [
+          { id: "s0", label: "Kondisi Dibalik", expected: "c_lampu_nyala" },
+          { id: "s1", label: "Aksi jika TIDAK", expected: "a_tekan_saklar" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_biarkan" }
+        ],
+        blocks: [
+          { id: "c_lampu_nyala", type: "cond", text: "💡 Lampu sudah menyala" },
+          { id: "a_tekan_saklar", type: "act", text: "👆 Tekan saklar ON" },
+          { id: "a_biarkan", type: "act", text: "👌 Biarkan tetap menyala" },
+          { id: "a_lepas", type: "act", text: "🔌 Cabut kabel lampu" }
+        ],
+        hints: [
+          "Karena sudah ada kata 'JIKA TIDAK', isi kotak pertama dengan '💡 Lampu sudah menyala'.",
+          "Jika lampu TIDAK menyala, maka Nenek harus '👆 Tekan saklar ON'.",
+          "Jika lampu sudah menyala, pilih '👌 Biarkan tetap menyala'."
+        ],
+        winEmoji: "💡👵✨",
+        winText: "Bagus sekali! Sensor lampu otomatis sering memakai logika 'IF NOT lamp_on' seperti ini.",
+        wrongText: "Ingat, kata 'TIDAK' sudah ada di blok ungu, jadi pilih kondisi 'Lampu sudah menyala' di kotaknya."
+      },
+      {
+        id: 33, world: 7, title: "Level 33: Menyeberang Zebra Cross",
+        concept: "Logika Negasi (TIDAK / NOT)",
+        emoji: "🚶",
+        story: "Keselamatan pejalan kaki! Jika TIDAK ada kendaraan yang melaju mendekat, kamu boleh menyeberang di zebra cross. JIKA TIDAK (ada mobil lewat), tunggu di trotoar.",
+        template: "NEGATION_IF",
+        slots: [
+          { id: "s0", label: "Kondisi Dibalik", expected: "c_kendaraan" },
+          { id: "s1", label: "Aksi jika TIDAK", expected: "a_seberang" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_tunggu_trotoar" }
+        ],
+        blocks: [
+          { id: "c_kendaraan", type: "cond", text: "🚗 Ada kendaraan melaju" },
+          { id: "a_seberang", type: "act", text: "🚶 Menyeberang dengan aman" },
+          { id: "a_tunggu_trotoar", type: "act", text: "🛑 Tunggu di trotoar" },
+          { id: "a_lari_tengah", type: "act", text: "🏃 Berdiri di tengah jalan" }
+        ],
+        hints: [
+          "Slot pertama berpasangan dengan 'JIKA TIDAK', maka isinya adalah '🚗 Ada kendaraan melaju'.",
+          "Jika TIDAK ada kendaraan melaju, maka '🚶 Menyeberang dengan aman'.",
+          "Jika masih ada mobil lewat, '🛑 Tunggu di trotoar'."
+        ],
+        winEmoji: "🚶🦓✅",
+        winText: "Tepat! Selalu tengok kanan dan kiri untuk memastikan TIDAK ada kendaraan sebelum menyeberang.",
+        wrongText: "Jangan terbalik antara aksi menyeberang dan menunggu di trotoar ya!"
+      },
+      {
+        id: 34, world: 7, title: "Level 34: Makanan Pedas untuk Adik",
+        concept: "Logika Negasi (BUKAN / NOT)",
+        emoji: "🍲",
+        story: "Adik belum kuat makan cabai. Jika masakan di meja BUKAN makanan pedas, Adik boleh memakannya. JIKA TIDAK (ternyata pedas), Ibu mengambilkan sup ayam.",
+        template: "NEGATION_IF",
+        slots: [
+          { id: "s0", label: "Kondisi Dibalik", expected: "c_pedas" },
+          { id: "s1", label: "Aksi jika BUKAN", expected: "a_makan_boleh" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_sup_ayam" }
+        ],
+        blocks: [
+          { id: "c_pedas", type: "cond", text: "🌶️ Makanan pedas" },
+          { id: "a_makan_boleh", type: "act", text: "😋 Adik boleh memakannya" },
+          { id: "a_sup_ayam", type: "act", text: "🥣 Ambilkan sup ayam hangat" },
+          { id: "a_sambal", type: "act", text: "🔥 Tambahkan sambal ekstra" }
+        ],
+        hints: [
+          "Isi kotak setelah 'JIKA BUKAN' dengan '🌶️ Makanan pedas'.",
+          "Jika BUKAN makanan pedas, maka '😋 Adik boleh memakannya'.",
+          "Jika ternyata pedas, pilih '🥣 Ambilkan sup ayam hangat'."
+        ],
+        winEmoji: "🥣👶",
+        winText: "Mantap! Logika negasi sangat berguna untuk menyaring hal-hal yang tidak boleh dilakukan.",
+        wrongText: "Periksa kembali: jika makanan BUKAN pedas, adik boleh memakannya."
+      },
+      {
+        id: 35, world: 7, title: "Level 35: Kunci Pintu Malam Hari",
+        concept: "Logika Negasi (TIDAK / NOT)",
+        emoji: "🔐",
+        story: "Sebelum tidur pukul 9 malam, Ayah memeriksa pintu depan. Jika pintu TIDAK terkunci, Ayah memutar kunci hingga rapat. JIKA TIDAK (sudah terkunci), Ayah langsung tidur.",
+        template: "NEGATION_IF",
+        slots: [
+          { id: "s0", label: "Kondisi Dibalik", expected: "c_terkunci" },
+          { id: "s1", label: "Aksi jika TIDAK", expected: "a_kunci_pintu" },
+          { id: "s2", label: "Aksi Lainnya", expected: "a_langsung_tidur" }
+        ],
+        blocks: [
+          { id: "c_terkunci", type: "cond", text: "🔒 Pintu sudah terkunci" },
+          { id: "a_kunci_pintu", type: "act", text: "🔑 Putar kunci pintu" },
+          { id: "a_langsung_tidur", type: "act", text: "😴 Langsung pergi tidur" },
+          { id: "a_buka_lebar", type: "act", text: "🚪 Buka pintu lebar-lebar" }
+        ],
+        hints: [
+          "Kondisi yang diperiksa Ayah adalah '🔒 Pintu sudah terkunci'.",
+          "Jika pintu TIDAK terkunci, Ayah melakukan '🔑 Putar kunci pintu'.",
+          "Jika sudah terkunci aman, Ayah bisa '😴 Langsung pergi tidur'."
+        ],
+        winEmoji: "🔐🏠💤",
+        winText: "Selamat! Dunia 7: Logika Negasi (BUKAN/TIDAK) berhasil kamu selesaikan! Lanjut ke Dunia 8: Urutan Algoritma!",
+        wrongText: "Coba cek lagi: kalau pintu sudah terkunci, Ayah tidak perlu menguncinya lagi."
+      },
+
+      // ==================== DUNIA 8: URUTAN & ALGORITMA (36-40) ====================
+      {
+        id: 36, world: 8, title: "Level 36: Algoritma Menggosok Gigi",
+        concept: "Urutan Algoritma (SEQUENCE)",
+        emoji: "🪥",
+        story: "Dalam pemrograman, urutan langkah (Algoritma) tidak boleh terbalik! Susun 3 langkah menggosok gigi dari awal hingga selesai.",
+        template: "SEQUENCE_3",
+        slots: [
+          { id: "s0", label: "Langkah 1", expected: "sq_pasta" },
+          { id: "s1", label: "Langkah 2", expected: "sq_sikat" },
+          { id: "s2", label: "Langkah 3", expected: "sq_kumur" }
+        ],
+        blocks: [
+          { id: "sq_pasta", type: "seq", text: "🧴 Oleskan pasta gigi ke sikat" },
+          { id: "sq_sikat", type: "seq", text: "🪥 Gosok gigi hingga bersih" },
+          { id: "sq_kumur", type: "seq", text: "💧 Berkumur dengan air bersih" },
+          { id: "sq_makan_permen", type: "seq", text: "🍭 Makan permen cokelat" }
+        ],
+        hints: [
+          "Langkah pertama sebelum menyikat adalah menyiapkan sikatnya: '🧴 Oleskan pasta gigi ke sikat'.",
+          "Langkah kedua adalah '🪥 Gosok gigi hingga bersih'.",
+          "Langkah terakhir adalah membilas busa dengan '💧 Berkumur dengan air bersih'."
+        ],
+        winEmoji: "😁✨🦷",
+        winText: "Sempurna! Algoritma adalah urutan langkah logis dari awal sampai akhir untuk menyelesaikan suatu tugas.",
+        wrongText: "Bayangkan kalau berkumur dulu sebelum menggosok gigi—pasti keliru! Urutkan dari langkah pertama sampai terakhir."
+      },
+      {
+        id: 37, world: 8, title: "Level 37: Membuat Teh Manis Hangat",
+        concept: "Urutan Algoritma (SEQUENCE)",
+        emoji: "☕",
+        story: "Ayah meminta bantuan membuat secangkir teh manis hangat. Susun urutan pembuatan teh yang benar!",
+        template: "SEQUENCE_3",
+        slots: [
+          { id: "s0", label: "Langkah 1", expected: "sq_celup" },
+          { id: "s1", label: "Langkah 2", expected: "sq_air_panas" },
+          { id: "s2", label: "Langkah 3", expected: "sq_aduk" }
+        ],
+        blocks: [
+          { id: "sq_celup", type: "seq", text: "🫖 Masukkan teh & gula ke gelas" },
+          { id: "sq_air_panas", type: "seq", text: "♨️ Tuangkan air hangat" },
+          { id: "sq_aduk", type: "seq", text: "🥄 Aduk hingga gula larut" },
+          { id: "sq_es_batu", type: "seq", text: "🧊 Masukkan ke freezer" }
+        ],
+        hints: [
+          "Mulai dengan menyiapkan bahan di dalam gelas: '🫖 Masukkan teh & gula ke gelas'.",
+          "Kedua, seduh bahannya dengan '♨️ Tuangkan air hangat'.",
+          "Ketiga, '🥄 Aduk hingga gula larut' agar manisnya merata."
+        ],
+        winEmoji: "☕😋",
+        winText: "Mantap! Teh manis hangat siap disajikan karena urutan algoritmamu benar!",
+        wrongText: "Kita tidak bisa mengaduk gula kalau air hangatnya belum dituang ke gelas. Periksa urutannya!"
+      },
+      {
+        id: 38, world: 8, title: "Level 38: Mencuci Tangan Pakai Sabun",
+        concept: "Urutan Algoritma (SEQUENCE)",
+        emoji: "🧼",
+        story: "Susun 3 tahap utama mencuci tangan agar kuman benar-benar hilang dari telapak tangan dan sela jari!",
+        template: "SEQUENCE_3",
+        slots: [
+          { id: "s0", label: "Langkah 1", expected: "sq_basahi" },
+          { id: "s1", label: "Langkah 2", expected: "sq_gosok_sabun" },
+          { id: "s2", label: "Langkah 3", expected: "sq_bilas_kering" }
+        ],
+        blocks: [
+          { id: "sq_basahi", type: "seq", text: "💧 Basahi tangan & tuang sabun" },
+          { id: "sq_gosok_sabun", type: "seq", text: "🫧 Gosok sela jari 20 detik" },
+          { id: "sq_bilas_kering", type: "seq", text: "🧻 Bilas air & lap handuk" },
+          { id: "sq_main_tanah", type: "seq", text: "🏜️ Pegang tanah lagi" }
+        ],
+        hints: [
+          "Langkah 1: '💧 Basahi tangan & tuang sabun'.",
+          "Langkah 2: '🫧 Gosok sela jari 20 detik' agar kuman mati.",
+          "Langkah 3: '🧻 Bilas air & lap handuk'."
+        ],
+        winEmoji: "🙌🧼✨",
+        winText: "Hebat! Tangan bersih bebas kuman berkat urutan langkah yang tepat!",
+        wrongText: "Coba perhatikan urutan dari membasahi tangan, menggosok sabun, hingga membilas."
+      },
+      {
+        id: 39, world: 8, title: "Level 39: Menanam Biji Kacang Hijau",
+        concept: "Urutan Algoritma (SEQUENCE)",
+        emoji: "🌱",
+        story: "Tugas IPA sekolah! Susun urutan menanam biji kacang hijau di dalam gelas kapas agar tumbuh menjadi kecambah.",
+        template: "SEQUENCE_3",
+        slots: [
+          { id: "s0", label: "Langkah 1", expected: "sq_kapas" },
+          { id: "s1", label: "Langkah 2", expected: "sq_biji" },
+          { id: "s2", label: "Langkah 3", expected: "sq_tetes_air" }
+        ],
+        blocks: [
+          { id: "sq_kapas", type: "seq", text: "☁️ Letakkan kapas di dasar gelas" },
+          { id: "sq_biji", type: "seq", text: "🫘 Taruh biji kacang di atas kapas" },
+          { id: "sq_tetes_air", type: "seq", text: "💧 Teteskan air secukupnya" },
+          { id: "sq_tutup_rapat", type: "seq", text: "📦 Simpan di lemari gelap" }
+        ],
+        hints: [
+          "Siapkan alas tumbuhnya dulu di Langkah 1: '☁️ Letakkan kapas di dasar gelas'.",
+          "Langkah 2: '🫘 Taruh biji kacang di atas kapas'.",
+          "Langkah 3: '💧 Teteskan air secukupnya' agar kapas lembap."
+        ],
+        winEmoji: "🌱🌿☀️",
+        winText: "Keren! Dalam beberapa hari biji kacang hijaumu akan tumbuh subur!",
+        wrongText: "Kapas harus diletakkan lebih dulu sebagai alas sebelum biji kacang ditaruh di atasnya."
+      },
+      {
+        id: 40, world: 8, title: "Level 40: Memakai Sepatu Sekolah",
+        concept: "Urutan Algoritma (SEQUENCE)",
+        emoji: "👟",
+        story: "Pagi hari sebelum berangkat sekolah, susun urutan memakai sepatu yang rapi dan tidak terbalik!",
+        template: "SEQUENCE_3",
+        slots: [
+          { id: "s0", label: "Langkah 1", expected: "sq_kaos_kaki" },
+          { id: "s1", label: "Langkah 2", expected: "sq_masuk_sepatu" },
+          { id: "s2", label: "Langkah 3", expected: "sq_ikat_tali" }
+        ],
+        blocks: [
+          { id: "sq_kaos_kaki", type: "seq", text: "🧦 Pakai kaus kaki bersih" },
+          { id: "sq_masuk_sepatu", type: "seq", text: "👟 Masukkan kaki ke sepatu" },
+          { id: "sq_ikat_tali", type: "seq", text: "🎀 Ikat tali sepatu dengan rapi" },
+          { id: "sq_lepas_sepatu", type: "seq", text: "🩴 Lepas sepatu lagi" }
+        ],
+        hints: [
+          "Langkah 1: '🧦 Pakai kaus kaki bersih'.",
+          "Langkah 2: '👟 Masukkan kaki ke sepatu'.",
+          "Langkah 3: '🎀 Ikat tali sepatu dengan rapi' agar tidak tersandung."
+        ],
+        winEmoji: "👟🎒🚀",
+        winText: "Selamat! Dunia 8: Urutan Algoritma selesai! Sekarang kita masuk ke Dunia 9: Variabel & Perbandingan Angka!",
+        wrongText: "Jangan sampai memakai sepatu dulu baru memakai kaus kaki di luarnya ya!"
+      },
+
+      // ==================== DUNIA 9: VARIABEL & PERBANDINGAN NILAI (41-45) ====================
+      {
+        id: 41, world: 9, title: "Level 41: Membeli Buku Tulis di Koperasi",
+        concept: "Perbandingan Angka (>= Lebih Besar/Sama)",
+        emoji: "💰",
+        story: "Harga 1 buku tulis di koperasi sekolah adalah Rp5.000. Kamu boleh membelinya jika variabel [Uang Saku] lebih besar atau sama dengan Rp5.000!",
+        template: "COMPARE_VAR",
+        slots: [
+          { id: "s0", label: "Variabel", expected: "v_uang" },
+          { id: "s1", label: "Tanda Banding", expected: "cmp_gte" },
+          { id: "s2", label: "Nilai Target", expected: "n_5000" },
+          { id: "s3", label: "Aksi", expected: "a_beli_buku" }
+        ],
+        blocks: [
+          { id: "v_uang", type: "cond", text: "💵 Jumlah Uang Saku" },
+          { id: "cmp_gte", type: "op", text: "≥ (Lebih besar / sama)" },
+          { id: "cmp_lt", type: "op", text: "< (Lebih kecil dari)" },
+          { id: "n_5000", type: "seq", text: "🏷️ Rp5.000" },
+          { id: "a_beli_buku", type: "act", text: "📓 Berhasil beli buku tulis" }
+        ],
+        hints: [
+          "Variabel yang dihitung adalah '💵 Jumlah Uang Saku'.",
+          "Uang cukup artinya nilainya '≥ (Lebih besar / sama)' dari '🏷️ Rp5.000'.",
+          "Jika syarat angka terpenuhi, MAKA '📓 Berhasil beli buku tulis'."
+        ],
+        winEmoji: "💵📓✅",
+        winText: "Brilian! Komputer menyimpan data angka di dalam 'Variabel' lalu membandingkannya dengan tanda ≥ atau <.",
+        wrongText: "Kalau uang saku lebih kecil (<) dari Rp5.000, uangnya belum cukup untuk membeli buku!"
+      },
+      {
+        id: 42, world: 9, title: "Level 42: Peringatan Baterai HP Lemah",
+        concept: "Perbandingan Angka (< Lebih Kecil)",
+        emoji: "🪫",
+        story: "Sistem HP memantau angka persentase baterai. Jika variabel [Baterai] lebih kecil dari 20%, tampilkan peringatan hemat daya!",
+        template: "COMPARE_VAR",
+        slots: [
+          { id: "s0", label: "Variabel", expected: "v_baterai" },
+          { id: "s1", label: "Tanda Banding", expected: "cmp_lt" },
+          { id: "s2", label: "Nilai Target", expected: "n_20" },
+          { id: "s3", label: "Aksi", expected: "a_hemat_daya" }
+        ],
+        blocks: [
+          { id: "v_baterai", type: "cond", text: "🔋 Persentase Baterai" },
+          { id: "cmp_lt", type: "op", text: "< (Lebih kecil dari)" },
+          { id: "cmp_gt", type: "op", text: "> (Lebih besar dari)" },
+          { id: "n_20", type: "seq", text: "📉 20%" },
+          { id: "a_hemat_daya", type: "act", text: "⚡ Aktifkan Mode Hemat Daya" }
+        ],
+        hints: [
+          "Variabel yang diperiksa adalah '🔋 Persentase Baterai'.",
+          "Baterai lemah terjadi saat nilainya '< (Lebih kecil dari)' angka '📉 20%'.",
+          "MAKA sistem akan '⚡ Aktifkan Mode Hemat Daya'."
+        ],
+        winEmoji: "🔋⚡📱",
+        winText: "Tepat sekali! Kamu baru saja menulis kode sistem operasi smartphone yang asli!",
+        wrongText: "Peringatan baterai lemah muncul saat baterai kurang dari (<) 20%, bukan lebih besar dari 20%."
+      },
+      {
+        id: 43, world: 9, title: "Level 43: Membuka Level Bonus Game",
+        concept: "Perbandingan Angka (== Sama Dengan)",
+        emoji: "💎",
+        story: "Di sebuah game petualangan, pintu rahasia terbuka tepat ketika pemain mengumpulkan variabel [Permata] sama dengan 5 buah!",
+        template: "COMPARE_VAR",
+        slots: [
+          { id: "s0", label: "Variabel", expected: "v_permata" },
+          { id: "s1", label: "Tanda Banding", expected: "cmp_eq" },
+          { id: "s2", label: "Nilai Target", expected: "n_5" },
+          { id: "s3", label: "Aksi", expected: "a_pintu_bonus" }
+        ],
+        blocks: [
+          { id: "v_permata", type: "cond", text: "💎 Jumlah Permata" },
+          { id: "cmp_eq", type: "op", text: "== (Sama dengan)" },
+          { id: "cmp_lt", type: "op", text: "< (Lebih kecil dari)" },
+          { id: "n_5", type: "seq", text: "5️⃣ 5 buah" },
+          { id: "a_pintu_bonus", type: "act", text: "🚪 Buka pintu level bonus!" }
+        ],
+        hints: [
+          "Variabel yang dihitung adalah '💎 Jumlah Permata'.",
+          "Gunakan tanda '== (Sama dengan)' dan nilai '5️⃣ 5 buah'.",
+          "MAKA '🚪 Buka pintu level bonus!'."
+        ],
+        winEmoji: "💎🚪🌟",
+        winText: "Keren! Dalam bahasa pemrograman, tanda sama dengan dua kali (==) dipakai untuk mengecek kesamaan nilai.",
+        wrongText: "Perhatikan tanda bandingnya: kita ingin jumlah permata tepat sama dengan (==) 5 buah."
+      },
+      {
+        id: 44, world: 9, title: "Level 44: Batas Kecepatan Sepeda",
+        concept: "Perbandingan Angka (> Lebih Besar)",
+        emoji: "🚲",
+        story: "Di jalur taman yang ramai anak kecil, speedometer sepeda pintar berbunyi jika variabel [Kecepatan] lebih besar dari 15 km/jam.",
+        template: "COMPARE_VAR",
+        slots: [
+          { id: "s0", label: "Variabel", expected: "v_kecepatan" },
+          { id: "s1", label: "Tanda Banding", expected: "cmp_gt" },
+          { id: "s2", label: "Nilai Target", expected: "n_15" },
+          { id: "s3", label: "Aksi", expected: "a_bel_pelan" }
+        ],
+        blocks: [
+          { id: "v_kecepatan", type: "cond", text: "⏱️ Kecepatan Sepeda" },
+          { id: "cmp_gt", type: "op", text: "> (Lebih besar dari)" },
+          { id: "cmp_lt", type: "op", text: "< (Lebih kecil dari)" },
+          { id: "n_15", type: "seq", text: "🚦 15 km/jam" },
+          { id: "a_bel_pelan", type: "act", text: "🔔 Bunyikan bel: Pelan-pelan!" }
+        ],
+        hints: [
+          "Variabelnya adalah '⏱️ Kecepatan Sepeda'.",
+          "Peringatan berbunyi jika kecepatan '> (Lebih besar dari)' angka '🚦 15 km/jam'.",
+          "MAKA '🔔 Bunyikan bel: Pelan-pelan!'."
+        ],
+        winEmoji: "🚲🔔😊",
+        winText: "Mantap! Keamanan di taman terjaga berkat logika perbandingan kecepatanmu.",
+        wrongText: "Bel peringatan berbunyi kalau sepedanya terlalu cepat (> 15 km/jam)."
+      },
+      {
+        id: 45, world: 9, title: "Level 45: Hadiah Bintang Membaca",
+        concept: "Perbandingan Angka (>= Lebih Besar/Sama)",
+        emoji: "📖",
+        story: "Perpustakaan mengadakan tantangan membaca! Siswa mendapat lencana Emas jika variabel [Buku Dibaca] lebih besar atau sama dengan 10 buku.",
+        template: "COMPARE_VAR",
+        slots: [
+          { id: "s0", label: "Variabel", expected: "v_buku" },
+          { id: "s1", label: "Tanda Banding", expected: "cmp_gte" },
+          { id: "s2", label: "Nilai Target", expected: "n_10" },
+          { id: "s3", label: "Aksi", expected: "a_lencana_emas" }
+        ],
+        blocks: [
+          { id: "v_buku", type: "cond", text: "📚 Jumlah Buku Dibaca" },
+          { id: "cmp_gte", type: "op", text: "≥ (Lebih besar / sama)" },
+          { id: "cmp_lt", type: "op", text: "< (Lebih kecil dari)" },
+          { id: "n_10", type: "seq", text: "🔟 10 buku" },
+          { id: "a_lencana_emas", type: "act", text: "🥇 Berikan Lencana Emas" }
+        ],
+        hints: [
+          "Variabelnya adalah '📚 Jumlah Buku Dibaca'.",
+          "Syarat mendapat lencana adalah '≥ (Lebih besar / sama)' dari '🔟 10 buku'.",
+          "MAKA '🥇 Berikan Lencana Emas'."
+        ],
+        winEmoji: "📚🥇🎉",
+        winText: "Selamat! Dunia 9: Variabel & Perbandingan Nilai selesai! Bersiaplah menuju 5 tantangan puncak di Dunia 10: Grand Master!",
+        wrongText: "Siswa harus membaca minimal 10 buku (≥ 10) untuk mendapat lencana emas."
+      },
+
+      // ==================== DUNIA 10: GRAND MASTER LOGIKA (46-50) ====================
+      {
+        id: 46, world: 10, title: "Level 46: AC Pintar Hemat Energi",
+        concept: "Grand Master • Smart Home",
+        emoji: "❄️",
+        story: "Programlah AC kamar pintar! Nyalakan AC otomatis jika suhu ruangan panas (> 28°C) DAN pintu kamar tertutup rapat. JIKA TIDAK, matikan AC agar hemat listrik.",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_suhu_28" },
+          { id: "s1", label: "Operator", expected: "op_dan" },
+          { id: "s2", label: "Syarat 2", expected: "c_pintu_tutup" },
+          { id: "s3", label: "Aksi Nyala", expected: "a_ac_on" },
+          { id: "s4", label: "Aksi Hemat", expected: "a_ac_off" }
+        ],
+        blocks: [
+          { id: "c_suhu_28", type: "cond", text: "🌡️ Suhu kamar > 28°C" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "c_pintu_tutup", type: "cond", text: "🚪 Pintu kamar tertutup" },
+          { id: "a_ac_on", type: "act", text: "❄️ Nyalakan AC sejuk" },
+          { id: "a_ac_off", type: "act", text: "🌿 Matikan AC (hemat listrik)" }
+        ],
+        hints: [
+          "AC hanya boleh menyala jika suhu panas DAN pintu tertutup rapat (gunakan '🔗 DAN').",
+          "Jika kedua syarat terpenuhi, MAKA '❄️ Nyalakan AC sejuk'.",
+          "Jika salah satu tidak terpenuhi (JIKA TIDAK), '🌿 Matikan AC (hemat listrik)'."
+        ],
+        winEmoji: "❄️🌿🏡",
+        winText: "Hebat! Kamu baru saja memprogram sistem Smart Home ramah lingkungan!",
+        wrongText: "Kalau pintu terbuka lebar tapi AC menyala, listrik akan terbuang percuma. Gunakan operator DAN!"
+      },
+      {
+        id: 47, world: 10, title: "Level 47: Robot Pemilah Kaleng & Plastik",
+        concept: "Grand Master • Robotika",
+        emoji: "🤖",
+        story: "Robot daur ulang mendeteksi benda di ban berjalan: Jika benda terbuat dari logam aluminium ATAU botol plastik, masukkan ke kotak Daur Ulang. JIKA TIDAK, kirim ke tempat sampah biasa.",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_kaleng" },
+          { id: "s1", label: "Operator", expected: "op_atau" },
+          { id: "s2", label: "Syarat 2", expected: "c_plastik" },
+          { id: "s3", label: "Aksi Daur Ulang", expected: "a_daur_ulang" },
+          { id: "s4", label: "Aksi Lainnya", expected: "a_sampah_biasa" }
+        ],
+        blocks: [
+          { id: "c_kaleng", type: "cond", text: "🥫 Kaleng aluminium" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "c_plastik", type: "cond", text: "🧴 Botol plastik bersih" },
+          { id: "a_daur_ulang", type: "act", text: "♻️ Masukkan kotak Daur Ulang" },
+          { id: "a_sampah_biasa", type: "act", text: "🗑️ Kirim ke sampah residu" }
+        ],
+        hints: [
+          "Baik kaleng aluminium ATAU botol plastik sama-sama bisa didaur ulang.",
+          "Gunakan operator '🔀 ATAU' di antara kedua jenis bahan.",
+          "Jika sesuai MAKA '♻️ Masukkan kotak Daur Ulang', JIKA TIDAK kirim ke sampah residu."
+        ],
+        winEmoji: "🤖♻️🌍",
+        winText: "Luar biasa! Robot pemilah sampah otomatis di pabrik modern bekerja persis dengan algoritma ini!",
+        wrongText: "Sebuah benda tidak mungkin kaleng sekaligus botol plastik pada saat bersamaan—gunakan ATAU!"
+      },
+      {
+        id: 48, world: 10, title: "Level 48: Asisten Belajar Waktu Malam",
+        concept: "Grand Master • Manajemen Waktu",
+        emoji: "⏰",
+        story: "Aplikasi asisten belajar membantu mengatur jadwalmu: Jika PR sekolah sudah selesai DAN waktu menunjukkan pukul 20.00, kamu boleh membaca cerita sebelum tidur. JIKA TIDAK, selesaikan PR dulu!",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_pr_selesai" },
+          { id: "s1", label: "Operator", expected: "op_dan" },
+          { id: "s2", label: "Syarat 2", expected: "c_jam_8" },
+          { id: "s3", label: "Aksi Santai", expected: "a_baca_cerita" },
+          { id: "s4", label: "Aksi Belajar", expected: "a_kerjakan_pr" }
+        ],
+        blocks: [
+          { id: "c_pr_selesai", type: "cond", text: "📘 PR sekolah sudah selesai" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "c_jam_8", type: "cond", text: "🕗 Sudah pukul 20.00 malam" },
+          { id: "a_baca_cerita", type: "act", text: "📖 Boleh baca buku cerita" },
+          { id: "a_kerjakan_pr", type: "act", text: "✏️ Kerjakan PR sampai selesai" }
+        ],
+        hints: [
+          "Kedua syarat harus terpenuhi: PR selesai DAN sudah jam 8 malam.",
+          "Jika kedua syarat terpenuhi, MAKA '📖 Boleh baca buku cerita'.",
+          "Jika PR belum selesai (JIKA TIDAK), maka '✏️ Kerjakan PR sampai selesai'."
+        ],
+        winEmoji: "📘📖🌟",
+        winText: "Cerdas & disiplin! Kamu mengatur logika waktu belajar seperti seorang perencana handal.",
+        wrongText: "Ingat, PR sekolah harus selesai lebih dulu sebelum waktu santai membaca cerita!"
+      },
+      {
+        id: 49, world: 10, title: "Level 49: Alarm Keamanan Sepeda",
+        concept: "Grand Master • Sistem Keamanan",
+        emoji: "🚨",
+        story: "Kunci sepeda pintar memiliki sensor gerak: Jika sepeda bergerak berguncang ATAU rantai kunci dipaksa lepas saat terkunci, bunyikan alarm kencang! JIKA TIDAK, tetap dalam mode siaga.",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_guncang" },
+          { id: "s1", label: "Operator", expected: "op_atau" },
+          { id: "s2", label: "Syarat 2", expected: "c_rantai_paksa" },
+          { id: "s3", label: "Aksi Alarm", expected: "a_alarm_sepeda" },
+          { id: "s4", label: "Aksi Siaga", expected: "a_mode_siaga" }
+        ],
+        blocks: [
+          { id: "c_guncang", type: "cond", text: "📳 Sepeda berguncang keras" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "c_rantai_paksa", type: "cond", text: "⛓️ Rantai kunci ditarik paksa" },
+          { id: "a_alarm_sepeda", type: "act", text: "🚨 Bunyikan alarm keamanan" },
+          { id: "a_mode_siaga", type: "act", text: "🛡️ Tetap dalam mode siaga" }
+        ],
+        hints: [
+          "Salah satu gangguan saja sudah cukup untuk membunyikan alarm: pilih '🔀 ATAU'.",
+          "Jika terdeteksi gangguan, MAKA '🚨 Bunyikan alarm keamanan'.",
+          "Jika aman tidak ada gangguan (JIKA TIDAK), '🛡️ Tetap dalam mode siaga'."
+        ],
+        winEmoji: "🚲🚨🛡️",
+        winText: "Satu tantangan terakhir menuju gelar GRAND MASTER! Kamu tinggal selangkah lagi dari Level 50!",
+        wrongText: "Alarm keamanan harus berbunyi jika salah satu tanda bahaya terjadi (pakai ATAU)."
+      },
+      {
+        id: 50, world: 10, title: "Level 50: Misi Penjelajah Planet Mars!",
+        concept: "GRAND MASTER FINAL (Level 50)",
+        emoji: "🛸",
+        story: "MISI PAMUNGKAS! Robot penjelajah Mars mengambil sampel batu kristal hanya jika baterai robot ≥ 50% DAN badai pasir tidak terjadi. JIKA TIDAK, robot kembali ke kapsul induk untuk mengisi daya!",
+        template: "MASTERY_CHAIN",
+        slots: [
+          { id: "s0", label: "Syarat 1", expected: "c_bat_50" },
+          { id: "s1", label: "Operator", expected: "op_dan" },
+          { id: "s2", label: "Syarat 2", expected: "c_tanpa_badai" },
+          { id: "s3", label: "Aksi Misi", expected: "a_ambil_kristal" },
+          { id: "s4", label: "Aksi Kembali", expected: "a_kembali_kapsul" }
+        ],
+        blocks: [
+          { id: "c_bat_50", type: "cond", text: "🔋 Baterai robot ≥ 50%" },
+          { id: "op_dan", type: "op", text: "🔗 DAN" },
+          { id: "op_atau", type: "op", text: "🔀 ATAU" },
+          { id: "c_tanpa_badai", type: "cond", text: "☀️ Tidak ada badai pasir" },
+          { id: "a_ambil_kristal", type: "act", text: "💎 Ambil sampel batu kristal!" },
+          { id: "a_kembali_kapsul", type: "act", text: "🛸 Kembali ke kapsul induk" }
+        ],
+        hints: [
+          "Keselamatan robot Mars butuh kedua syarat terpenuhi: gunakan '🔗 DAN'.",
+          "Susun: '🔋 Baterai robot ≥ 50%' DAN '☀️ Tidak ada badai pasir'.",
+          "Jika aman MAKA '💎 Ambil sampel batu kristal!', JIKA TIDAK maka '🛸 Kembali ke kapsul induk'."
+        ],
+        winEmoji: "🏆🛸👨‍🚀🌟",
+        winText: "LUAR BIASA! KAMU MENAMATKAN SEMUA 50 LEVEL! Kamu resmi menjadi GRAND MASTER LOGIKA & PROGRAMMER CILIK! Klik tombol Sertifikat untuk menulis namamu!",
+        wrongText: "Jangan ambil risiko di Planet Mars! Pastikan baterai ≥ 50% DAN tidak ada badai pasir sebelum mengambil sampel."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 3. STATE & PENYIMPANAN LOKAL (LOCALSTORAGE)
+     * =========================================================================
+     */
+    const STORAGE_KEY = "game_logika_pemula_50_v1";
+
+    let appState = {
+      stars: {}, // { levelId: 1..3 }
+      muted: false,
+      playerName: ""
+    };
+
+    let currentLevel = null;
+    let userSlots = [];        // Array berisi blockId atau null
+    let activeSlotIdx = 0;     // Slot yang sedang ditargetkan saat Click-to-Play
+    let selectedWorldFilter = "ALL"; // Filter tab pada layar Peta Level
+    let hintsRemaining = 3;
+    let hintsUsedCount = 0;
+    let attemptsCount = 0;
+    let isExecuting = false;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            appState.stars = parsed.stars || {};
+            appState.muted = Boolean(parsed.muted);
+            appState.playerName = parsed.playerName || "";
+          }
+        }
+      } catch (e) {
+        console.warn("Gagal membaca localStorage:", e);
+      }
+      SoundFX.muted = appState.muted;
+      document.querySelectorAll('.sound-toggle-btn').forEach(btn => {
+        btn.textContent = SoundFX.muted ? '🔇' : '🔊';
+      });
+    }
+
+    function saveProgress() {
+      try {
+        appState.muted = SoundFX.muted;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Gagal menyimpan localStorage:", e);
+      }
+    }
+
+    function savePlayerName(val) {
+      appState.playerName = val;
+      saveProgress();
+    }
+
+    function getTotalStars() {
+      return Object.values(appState.stars).reduce((acc, val) => acc + (Number(val) || 0), 0);
+    }
+
+    function getCompletedCount() {
+      return Object.keys(appState.stars).filter(k => appState.stars[k] > 0).length;
+    }
+
+    /**
+     * =========================================================================
+     * 4. NAVIGASI LAYAR & RENDER BERANDA / PETA LEVEL (50 LEVEL)
+     * =========================================================================
+     */
+    function showScreen(screenName) {
+      if (isExecuting) return;
+      SoundFX.click();
+
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-map').classList.add('hidden');
+      document.getElementById('screen-game').classList.add('hidden');
+      document.getElementById('feedback-modal').classList.add('hidden');
+      document.getElementById('parent-modal').classList.add('hidden');
+      document.getElementById('certificate-modal').classList.add('hidden');
+
+      if (screenName === 'home') {
+        updateHomeUI();
+        document.getElementById('screen-home').classList.remove('hidden');
+      } else if (screenName === 'map') {
+        renderMapUI();
+        document.getElementById('screen-map').classList.remove('hidden');
+      } else if (screenName === 'game') {
+        document.getElementById('screen-game').classList.remove('hidden');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateHomeUI() {
+      const totalStars = getTotalStars();
+      const completed = getCompletedCount();
+      const pct = Math.round((completed / LEVELS.length) * 100);
+
+      document.getElementById('home-total-stars').textContent = totalStars;
+      document.getElementById('home-progress-text').textContent = `${completed} / ${LEVELS.length} Level Selesai`;
+      document.getElementById('home-progress-bar').style.width = `${pct}%`;
+
+      // Tampilkan tombol Sertifikat jika minimal sudah menyelesaikan 25 atau 50 level
+      const certBtn = document.getElementById('btn-certificate-home');
+      if (completed >= 25) {
+        certBtn.classList.remove('hidden');
+      } else {
+        certBtn.classList.add('hidden');
+      }
+
+      const startLabel = document.getElementById('btn-start-label');
+      if (completed === 0) {
+        startLabel.textContent = "Mulai Bermain";
+      } else if (completed < LEVELS.length) {
+        startLabel.textContent = `Lanjut Level ${getNextUnfinishedLevelId()}`;
+      } else {
+        startLabel.textContent = "Main Lagi (50/50 Tamat!)";
+      }
+    }
+
+    function getNextUnfinishedLevelId() {
+      for (let i = 1; i <= LEVELS.length; i++) {
+        if (!appState.stars[i]) return i;
+      }
+      return 1;
+    }
+
+    function startNextUnfinishedLevel() {
+      const nextId = getNextUnfinishedLevelId();
+      loadLevel(nextId);
+    }
+
+    function setWorldFilter(filterVal) {
+      SoundFX.click();
+      selectedWorldFilter = filterVal;
+      renderMapUI();
+    }
+
+    function renderMapUI() {
+      document.getElementById('map-total-stars').textContent = getTotalStars();
+
+      // Render Tab Filter Dunia
+      const tabsContainer = document.getElementById('world-filter-tabs');
+      let tabsHTML = `
+        <button onclick="setWorldFilter('ALL')" class="shrink-0 px-3 py-1.5 rounded-xl font-extrabold text-xs transition ${selectedWorldFilter === 'ALL' ? 'bg-cherry-500 text-white shadow-sm' : 'bg-butter-50 text-cherry-900 border border-apricot-300'}">
+          Semua (1–50)
+        </button>
+      `;
+      WORLDS.forEach(w => {
+        const isActive = selectedWorldFilter === w.id;
+        tabsHTML += `
+          <button onclick="setWorldFilter(${w.id})" class="shrink-0 px-3 py-1.5 rounded-xl font-extrabold text-xs transition flex items-center gap-1 ${isActive ? 'bg-cherry-500 text-white shadow-sm' : 'bg-butter-50 text-cherry-900 border border-apricot-300'}">
+            <span>${w.icon}</span>
+            <span>D${w.id}</span>
+          </button>
+        `;
+      });
+      tabsContainer.innerHTML = tabsHTML;
+
+      // Render Kartu Dunia
+      const container = document.getElementById('worlds-container');
+      container.innerHTML = "";
+
+      const worldsToShow = selectedWorldFilter === "ALL"
+        ? WORLDS
+        : WORLDS.filter(w => w.id === selectedWorldFilter);
+
+      worldsToShow.forEach(world => {
+        const worldLevels = LEVELS.filter(l => l.world === world.id);
+        const worldStars = worldLevels.reduce((sum, l) => sum + (appState.stars[l.id] || 0), 0);
+
+        const card = document.createElement('div');
+        card.className = "bg-butter-50/95 rounded-3xl p-3.5 border-2 border-apricot-300 shadow-sm";
+
+        let levelsGridHTML = `<div class="grid grid-cols-5 gap-2 mt-3">`;
+        worldLevels.forEach(lvl => {
+          const earned = appState.stars[lvl.id] || 0;
+          const isCurrentNext = lvl.id === getNextUnfinishedLevelId();
+
+          let btnStyle = "bg-butter-100 border-2 border-apricot-200 text-cherry-900";
+          if (earned > 0) {
+            btnStyle = "bg-gradient-to-b from-butter-200 to-butter-300 border-2 border-apricot-500 text-cherry-900 shadow-sm";
+          } else if (isCurrentNext) {
+            btnStyle = "bg-gradient-to-b from-cherry-500 to-cherry-600 border-2 border-butter-300 text-white shadow-md ring-2 ring-turquoise-400";
+          }
+
+          const starsMini = earned > 0
+            ? "⭐".repeat(earned)
+            : "<span class='opacity-35 text-[10px]'>☆☆☆</span>";
+
+          levelsGridHTML += `
+            <button onclick="loadLevel(${lvl.id})" class="btn-3d ${btnStyle} rounded-2xl py-2.5 px-1 flex flex-col items-center justify-center">
+              <span class="font-display font-bold text-base leading-none">${lvl.id}</span>
+              <span class="text-[10px] mt-1 leading-none tracking-tighter">${starsMini}</span>
+            </button>
+          `;
+        });
+        levelsGridHTML += `</div>`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${world.color} text-white flex items-center justify-center text-2xl shadow-sm shrink-0">
+                ${world.icon}
+              </div>
+              <div>
+                <h3 class="font-display font-bold text-base text-cherry-900 leading-tight">Dunia ${world.id}: ${world.name}</h3>
+                <p class="text-[11px] font-extrabold text-cherry-600">${world.subtitle}</p>
+              </div>
+            </div>
+            <div class="bg-turquoise-100 text-turquoise-900 border border-turquoise-300 font-extrabold text-xs px-2.5 py-1 rounded-xl shrink-0">
+              ⭐ ${worldStars}/15
+            </div>
+          </div>
+          ${levelsGridHTML}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 5. LOGIKA GAMEPLAY, WORKSPACE BLOCKLY & INTERAKSI SENTUH
+     * =========================================================================
+     */
+    function loadLevel(levelId) {
+      const lvl = LEVELS.find(l => l.id === levelId);
+      if (!lvl) return;
+
+      currentLevel = lvl;
+      userSlots = new Array(lvl.slots.length).fill(null);
+      activeSlotIdx = 0;
+      hintsRemaining = 3;
+      hintsUsedCount = 0;
+      attemptsCount = 0;
+      isExecuting = false;
+
+      // Update Header & Kartu Skenario
+      const worldObj = WORLDS.find(w => w.id === lvl.world);
+      document.getElementById('game-world-badge').textContent = `Dunia ${worldObj.id} • ${worldObj.name}`;
+      document.getElementById('game-level-title').textContent = lvl.title;
+      const counterEl = document.getElementById('game-level-counter');
+      if (counterEl) counterEl.textContent = `${lvl.id}/${LEVELS.length}`;
+      const statusEl = document.getElementById('game-level-status');
+      if (statusEl) {
+        if ((appState.stars[lvl.id] || 0) > 0) {
+          statusEl.classList.remove('hidden');
+        } else {
+          statusEl.classList.add('hidden');
+        }
+      }
+      document.getElementById('scenario-emoji').textContent = lvl.emoji;
+      document.getElementById('scenario-concept-tag').textContent = `Konsep: ${lvl.concept}`;
+      document.getElementById('scenario-text').textContent = lvl.story;
+
+      // Reset Hint Banner
+      document.getElementById('hint-count-badge').textContent = `${hintsRemaining}/3`;
+      document.getElementById('btn-hint').disabled = false;
+      document.getElementById('btn-hint').classList.remove('opacity-50');
+      document.getElementById('hint-banner').classList.add('hidden');
+
+      renderWorkspace();
+      renderBlockBank();
+      showScreen('game');
+    }
+
+    function resetCurrentWorkspace() {
+      if (isExecuting || !currentLevel) return;
+      SoundFX.remove();
+      userSlots = new Array(currentLevel.slots.length).fill(null);
+      activeSlotIdx = 0;
+      renderWorkspace();
+      renderBlockBank();
+    }
+
+    function selectSlotTarget(idx) {
+      if (isExecuting) return;
+      // Jika slot sudah terisi, ketuk slot untuk mengeluarkan bloknya kembali ke bank!
+      if (userSlots[idx] !== null) {
+        SoundFX.remove();
+        userSlots[idx] = null;
+        activeSlotIdx = idx;
+        renderWorkspace();
+        renderBlockBank();
+        return;
+      }
+      SoundFX.click();
+      activeSlotIdx = idx;
+      renderWorkspace();
+    }
+
+    function placeBlockIntoSlot(blockId, targetIdx = null) {
+      if (isExecuting) return;
+
+      // Cek apakah blok sudah dipakai di slot lain; jika ya, pindahkan
+      const existingPos = userSlots.indexOf(blockId);
+      if (existingPos !== -1) {
+        userSlots[existingPos] = null;
+      }
+
+      let slotIndex = targetIdx !== null ? targetIdx : activeSlotIdx;
+
+      // Jika slot target penuh atau tidak valid, cari slot kosong pertama
+      if (slotIndex === null || slotIndex < 0 || slotIndex >= userSlots.length || userSlots[slotIndex] !== null) {
+        const firstEmpty = userSlots.findIndex(s => s === null);
+        if (firstEmpty !== -1) {
+          slotIndex = firstEmpty;
+        } else {
+          slotIndex = activeSlotIdx < userSlots.length ? activeSlotIdx : 0;
+        }
+      }
+
+      userSlots[slotIndex] = blockId;
+      SoundFX.snap();
+
+      // Pindahkan fokus aktif otomatis ke slot kosong berikutnya
+      const nextEmpty = userSlots.findIndex(s => s === null);
+      activeSlotIdx = nextEmpty !== -1 ? nextEmpty : slotIndex;
+
+      renderWorkspace();
+      renderBlockBank();
+    }
+
+    function getBlockObj(blockId) {
+      return currentLevel.blocks.find(b => b.id === blockId);
+    }
+
+    function getChipClass(type) {
+      if (type === 'cond') return 'chip-cond';
+      if (type === 'act') return 'chip-act';
+      if (type === 'loop') return 'chip-loop';
+      if (type === 'seq') return 'chip-seq';
+      return 'chip-op';
+    }
+
+    function renderSlotHTML(slotIndex) {
+      const slotMeta = currentLevel.slots[slotIndex];
+      const filledBlockId = userSlots[slotIndex];
+      const isTarget = slotIndex === activeSlotIdx && filledBlockId === null;
+
+      if (filledBlockId) {
+        const blk = getBlockObj(filledBlockId);
+        return `
+          <div id="ws-slot-${slotIndex}"
+               onclick="selectSlotTarget(${slotIndex})"
+               ondragover="handleDragOver(event, ${slotIndex})"
+               ondragleave="handleDragLeave(event, ${slotIndex})"
+               ondrop="handleDrop(event, ${slotIndex})"
+               class="slot-box code-block-chip ${getChipClass(blk.type)} px-3 py-2 flex items-center justify-between gap-2 text-xs sm:text-sm">
+            <span class="leading-tight">${blk.text}</span>
+            <span class="text-[11px] bg-white/60 rounded-lg px-1.5 py-0.5 shrink-0">✕</span>
+          </div>
+        `;
+      } else {
+        return `
+          <div id="ws-slot-${slotIndex}"
+               onclick="selectSlotTarget(${slotIndex})"
+               ondragover="handleDragOver(event, ${slotIndex})"
+               ondragleave="handleDragLeave(event, ${slotIndex})"
+               ondrop="handleDrop(event, ${slotIndex})"
+               class="slot-box slot-empty ${isTarget ? 'active-target' : ''} px-3 py-2 flex items-center justify-center text-xs sm:text-sm font-extrabold text-center">
+            <span>+ Pasang ${slotMeta.label}</span>
+          </div>
+        `;
+      }
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById('workspace-blocks');
+      const tpl = currentLevel.template;
+      let html = "";
+
+      if (tpl === "IF_THEN") {
+        html = `
+          <div class="bg-butter-100/90 border-2 border-apricot-300 rounded-2xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-cherry-500 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">JIKA</span>
+              <div class="flex-1">${renderSlotHTML(0)}</div>
+            </div>
+            <div class="flex items-center gap-2 pl-2">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">MAKA</span>
+              <div class="flex-1">${renderSlotHTML(1)}</div>
+            </div>
+          </div>
+        `;
+      } else if (tpl === "IF_ELSE") {
+        html = `
+          <div class="bg-butter-100/90 border-2 border-apricot-300 rounded-2xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-cherry-500 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">JIKA</span>
+              <div class="flex-1">${renderSlotHTML(0)}</div>
+            </div>
+            <div class="flex items-center gap-2 pl-2">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">MAKA</span>
+              <div class="flex-1">${renderSlotHTML(1)}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-1 border-t border-apricot-200">
+              <span class="bg-apricot-500 text-cherry-900 font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">JIKA TIDAK</span>
+              <div class="flex-1">${renderSlotHTML(2)}</div>
+            </div>
+          </div>
+        `;
+      } else if (tpl === "LOGIC_OP") {
+        html = `
+          <div class="bg-butter-100/90 border-2 border-apricot-300 rounded-2xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-cherry-500 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">JIKA</span>
+              <div class="flex-1">${renderSlotHTML(0)}</div>
+            </div>
+            <div class="flex items-center gap-2 pl-4">
+              <div class="w-36">${renderSlotHTML(1)}</div>
+              <span class="text-[11px] font-extrabold text-cherry-700">(Operator Logika)</span>
+            </div>
+            <div class="flex items-center gap-2 pl-4">
+              <div class="flex-1">${renderSlotHTML(2)}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-1 border-t border-apricot-200">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">MAKA</span>
+              <div class="flex-1">${renderSlotHTML(3)}</div>
+            </div>
+          </div>
+        `;
+      } else if (tpl === "DECISION_TREE") {
+        html = `
+          <div class="bg-butter-100/90 border-2 border-apricot-300 rounded-2xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-cherry-500 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">JIKA</span>
+              <div class="flex-1">${renderSlotHTML(0)}</div>
+            </div>
+            <div class="flex items-center gap-2 pl-2">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">MAKA</span>
+              <div class="flex-1">${renderSlotHTML(1)}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-1 border-t border-apricot-200">
+              <span class="bg-apricot-500 text-cherry-900 font-display font-bold text-[11px] px-2 py-1 rounded-xl shrink-0">JIKA TIDAK, JIKA</span>
+              <div class="flex-1">${renderSlotHTML(2)}</div>
+            </div>
+            <div class="flex items-center gap-2 pl-2">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">MAKA</span>
+              <div class="flex-1">${renderSlotHTML(3)}</div>
+            </div>
+          </div>
+        `;
+      } else if (tpl === "MASTERY_CHAIN") {
+        html = `
+          <div class="bg-butter-100/90 border-2 border-apricot-300 rounded-2xl p-2 flex flex-col gap-1.5">
+            <div class="flex items-center gap-1.5">
+              <span class="bg-cherry-500 text-white font-display font-bold text-xs px-2 py-1 rounded-xl shrink-0">JIKA</span>
+              <div class="flex-1">${renderSlotHTML(0)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 pl-3">
+              <div class="w-32">${renderSlotHTML(1)}</div>
+              <div class="flex-1">${renderSlotHTML(2)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 pl-2">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2 py-1 rounded-xl shrink-0">MAKA</span>
+              <div class="flex-1">${renderSlotHTML(3)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 pt-1 border-t border-apricot-200">
+              <span class="bg-apricot-500 text-cherry-900 font-display font-bold text-[11px] px-2 py-1 rounded-xl shrink-0">JIKA TIDAK</span>
+              <div class="flex-1">${renderSlotHTML(4)}</div>
+            </div>
+          </div>
+        `;
+      } else if (tpl === "LOOP_REPEAT") {
+        html = `
+          <div class="bg-turquoise-50/90 border-2 border-turquoise-300 rounded-2xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">🔁 ULANGI</span>
+              <div class="flex-1">${renderSlotHTML(0)}</div>
+            </div>
+            <div class="flex items-center gap-2 pl-3">
+              <span class="bg-cherry-500 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">LAKUKAN</span>
+              <div class="flex-1">${renderSlotHTML(1)}</div>
+            </div>
+          </div>
+        `;
+      } else if (tpl === "NEGATION_IF") {
+        html = `
+          <div class="bg-cherry-50/90 border-2 border-cherry-300 rounded-2xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-cherry-600 text-white font-display font-bold text-[11px] px-2 py-1 rounded-xl shrink-0">🚫 JIKA BUKAN / TIDAK</span>
+              <div class="flex-1">${renderSlotHTML(0)}</div>
+            </div>
+            <div class="flex items-center gap-2 pl-2">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">MAKA</span>
+              <div class="flex-1">${renderSlotHTML(1)}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-1 border-t border-cherry-200">
+              <span class="bg-apricot-500 text-cherry-900 font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">JIKA TIDAK</span>
+              <div class="flex-1">${renderSlotHTML(2)}</div>
+            </div>
+          </div>
+        `;
+      } else if (tpl === "SEQUENCE_3") {
+        html = `
+          <div class="bg-turquoise-50/90 border-2 border-turquoise-300 rounded-2xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-cherry-500 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">1️⃣ AWAL</span>
+              <div class="flex-1">${renderSlotHTML(0)}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="bg-apricot-500 text-cherry-900 font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">2️⃣ LALU</span>
+              <div class="flex-1">${renderSlotHTML(1)}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">3️⃣ AKHIR</span>
+              <div class="flex-1">${renderSlotHTML(2)}</div>
+            </div>
+          </div>
+        `;
+      } else if (tpl === "COMPARE_VAR") {
+        html = `
+          <div class="bg-butter-100/90 border-2 border-butter-400 rounded-2xl p-2.5 flex flex-col gap-2">
+            <div class="flex items-center gap-2">
+              <span class="bg-cherry-500 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">JIKA</span>
+              <div class="flex-1">${renderSlotHTML(0)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 pl-3">
+              <div class="flex-1">${renderSlotHTML(1)}</div>
+              <div class="w-32">${renderSlotHTML(2)}</div>
+            </div>
+            <div class="flex items-center gap-2 pt-1 border-t border-butter-400">
+              <span class="bg-turquoise-600 text-white font-display font-bold text-xs px-2.5 py-1 rounded-xl shrink-0">MAKA</span>
+              <div class="flex-1">${renderSlotHTML(3)}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      ws.innerHTML = html;
+
+      // Update indikator slot aktif
+      const indicator = document.getElementById('active-slot-indicator');
+      const hasEmpty = userSlots.includes(null);
+      if (!hasEmpty) {
+        indicator.textContent = "✅ Semua slot terisi!";
+      } else {
+        const slotName = currentLevel.slots[activeSlotIdx]?.label || "Blok";
+        indicator.textContent = `Target: ${slotName}`;
+      }
+    }
+
+    function renderBlockBank() {
+      const bank = document.getElementById('block-bank');
+      bank.innerHTML = "";
+
+      // Acak tampilan blok secara konsisten berdasarkan level ID agar tidak selalu urut dari atas
+      const blocksToDisplay = [...currentLevel.blocks].sort((a, b) => {
+        const hashA = (a.id.charCodeAt(a.id.length - 1) + currentLevel.id * 7) % 11;
+        const hashB = (b.id.charCodeAt(b.id.length - 1) + currentLevel.id * 7) % 11;
+        return hashA - hashB;
+      });
+
+      blocksToDisplay.forEach(blk => {
+        const isUsed = userSlots.includes(blk.id);
+        const btn = document.createElement('button');
+        btn.type = "button";
+        btn.draggable = !isUsed;
+        btn.className = `code-block-chip ${getChipClass(blk.type)} px-3 py-2.5 text-left text-xs sm:text-sm flex items-center justify-between gap-2 ${isUsed ? 'opacity-35 scale-95 pointer-events-none' : ''}`;
+        btn.innerHTML = `
+          <span class="leading-tight">${blk.text}</span>
+          <span class="text-xs opacity-70 shrink-0">${isUsed ? '✓' : '+'}</span>
+        `;
+
+        btn.onclick = () => placeBlockIntoSlot(blk.id);
+        btn.ondragstart = (e) => {
+          e.dataTransfer.setData('text/plain', blk.id);
+        };
+
+        bank.appendChild(btn);
+      });
+    }
+
+    // Drag & Drop Handlers (Kompatibel Desktop & Tablet)
+    function handleDragOver(e, slotIdx) {
+      e.preventDefault();
+      const el = document.getElementById(`ws-slot-${slotIdx}`);
+      if (el) el.classList.add('slot-drag-over');
+    }
+
+    function handleDragLeave(e, slotIdx) {
+      const el = document.getElementById(`ws-slot-${slotIdx}`);
+      if (el) el.classList.remove('slot-drag-over');
+    }
+
+    function handleDrop(e, slotIdx) {
+      e.preventDefault();
+      const el = document.getElementById(`ws-slot-${slotIdx}`);
+      if (el) el.classList.remove('slot-drag-over');
+      const blockId = e.dataTransfer.getData('text/plain');
+      if (blockId) {
+        placeBlockIntoSlot(blockId, slotIdx);
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. SISTEM HINT (3X BANTUAN BERTAHAP PER LEVEL)
+     * =========================================================================
+     */
+    function useHint() {
+      if (isExecuting || hintsRemaining <= 0 || !currentLevel) return;
+
+      SoundFX.hint();
+      const hintIndex = 3 - hintsRemaining; // 0, 1, 2
+      const hintText = currentLevel.hints[hintIndex] || currentLevel.hints[currentLevel.hints.length - 1];
+
+      hintsRemaining--;
+      hintsUsedCount++;
+
+      document.getElementById('hint-count-badge').textContent = `${hintsRemaining}/3`;
+      if (hintsRemaining === 0) {
+        const btn = document.getElementById('btn-hint');
+        btn.disabled = true;
+        btn.classList.add('opacity-50');
+      }
+
+      const banner = document.getElementById('hint-banner');
+      document.getElementById('hint-banner-text').textContent = `Hint ${hintIndex + 1}/3: ${hintText}`;
+      banner.classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 7. VISUAL EXECUTION & PENILAIAN BINTANG
+     * =========================================================================
+     */
+    async function runUserCode() {
+      if (isExecuting || !currentLevel) return;
+
+      // Validasi jika masih ada slot kosong
+      if (userSlots.includes(null)) {
+        SoundFX.wrong();
+        const ws = document.getElementById('workspace-blocks');
+        ws.classList.remove('animate-shake');
+        void ws.offsetWidth;
+        ws.classList.add('animate-shake');
+
+        showFeedbackModal({
+          isWin: false,
+          emoji: "🧩❓",
+          title: "Blok Belum Lengkap!",
+          explanation: "Masih ada kotak puzzle yang kosong. Ketuk blok warna-warni di bawah untuk melengkapi semua slot logika dulu ya!"
+        });
+        return;
+      }
+
+      isExecuting = true;
+      attemptsCount++;
+      const runBtn = document.getElementById('btn-run-code');
+      runBtn.disabled = true;
+      runBtn.classList.add('opacity-70');
+
+      const emojiBox = document.getElementById('scenario-emoji');
+      emojiBox.classList.add('scale-110', 'ring-4', 'ring-butter-300', 'transition-transform');
+
+      // Visual Execution: Sorot blok demi blok secara real-time
+      for (let i = 0; i < userSlots.length; i++) {
+        const slotEl = document.getElementById(`ws-slot-${i}`);
+        if (slotEl) {
+          slotEl.classList.add('exec-highlight');
+          SoundFX.step();
+          await sleep(450);
+          slotEl.classList.remove('exec-highlight');
+        }
+      }
+
+      emojiBox.classList.remove('scale-110', 'ring-4', 'ring-butter-300');
+
+      // Evaluasi Jawaban
+      const isCorrect = currentLevel.slots.every((slotMeta, idx) => userSlots[idx] === slotMeta.expected);
+
+      isExecuting = false;
+      runBtn.disabled = false;
+      runBtn.classList.remove('opacity-70');
+
+      if (isCorrect) {
+        // Hitung bintang (1 - 3 bintang berdasarkan sisa hint & percobaan)
+        let earnedStars = 3;
+        if (hintsUsedCount >= 2 || attemptsCount >= 3) {
+          earnedStars = 1;
+        } else if (hintsUsedCount === 1 || attemptsCount === 2) {
+          earnedStars = 2;
+        }
+
+        // Simpan rekor bintang tertinggi
+        const prevStars = appState.stars[currentLevel.id] || 0;
+        if (earnedStars > prevStars) {
+          appState.stars[currentLevel.id] = earnedStars;
+          saveProgress();
+        }
+
+        SoundFX.win();
+        launchConfetti();
+
+        showFeedbackModal({
+          isWin: true,
+          stars: earnedStars,
+          emoji: currentLevel.winEmoji,
+          title: earnedStars === 3 ? "Sempurna! 3 Bintang!" : "Berhasil! Logika Tepat!",
+          explanation: currentLevel.winText
+        });
+      } else {
+        SoundFX.wrong();
+        const card = document.getElementById('scenario-card');
+        card.classList.remove('animate-shake');
+        void card.offsetWidth;
+        card.classList.add('animate-shake');
+
+        showFeedbackModal({
+          isWin: false,
+          emoji: "🤔💭",
+          title: "Hampir Tepat! Coba Lagi",
+          explanation: currentLevel.wrongText
+        });
+      }
+    }
+
+    function showFeedbackModal({ isWin, stars = 0, emoji, title, explanation }) {
+      const modal = document.getElementById('feedback-modal');
+      const starsRow = document.getElementById('modal-stars-row');
+      const actions = document.getElementById('modal-actions');
+
+      document.getElementById('modal-emoji-stage').textContent = emoji;
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-explanation').textContent = explanation;
+
+      if (isWin) {
+        starsRow.classList.remove('hidden');
+        document.getElementById('star-1').style.opacity = stars >= 1 ? "1" : "0.25";
+        document.getElementById('star-2').style.opacity = stars >= 2 ? "1" : "0.25";
+        document.getElementById('star-3').style.opacity = stars >= 3 ? "1" : "0.25";
+
+        const hasNext = currentLevel.id < LEVELS.length;
+        actions.innerHTML = `
+          ${hasNext ? `
+            <button onclick="loadLevel(${currentLevel.id + 1})" class="btn-3d btn-green w-full py-3.5 px-5 rounded-2xl font-display font-bold text-lg flex items-center justify-center gap-2">
+              <span>Level Berikutnya (${currentLevel.id + 1})</span>
+              <span>➡️</span>
+            </button>
+          ` : `
+            <button onclick="openCertificateModal()" class="btn-3d btn-yellow w-full py-3.5 px-5 rounded-2xl font-display font-bold text-lg flex items-center justify-center gap-2">
+              <span>🎓</span>
+              <span>Ambil Sertifikat Kelulusan!</span>
+            </button>
+          `}
+          <button onclick="showScreen('map')" class="btn-3d btn-white w-full py-2.5 px-4 rounded-2xl font-extrabold text-sm text-cherry-900">
+            🗺️ Lihat Peta Level
+          </button>
+        `;
+      } else {
+        starsRow.classList.add('hidden');
+        actions.innerHTML = `
+          <button onclick="closeFeedbackModal()" class="btn-3d btn-purple w-full py-3.5 px-5 rounded-2xl font-display font-bold text-lg">
+            🔄 Perbaiki Susunan Blok
+          </button>
+        `;
+      }
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeFeedbackModal() {
+      SoundFX.click();
+      document.getElementById('feedback-modal').classList.add('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * 8. MODAL ORANG TUA / GURU & SERTIFIKAT KELULUSAN
+     * =========================================================================
+     */
+    function openParentModal() {
+      SoundFX.click();
+      const resetBtn = document.getElementById('btn-confirm-reset');
+      resetBtn.dataset.armed = "0";
+      resetBtn.textContent = "🗑️ Reset Semua Progres (Mulai dari 0)";
+      document.getElementById('parent-modal').classList.remove('hidden');
+    }
+
+    function closeParentModal() {
+      SoundFX.click();
+      document.getElementById('parent-modal').classList.add('hidden');
+    }
+
+    function unlockAllDemo() {
+      SoundFX.win();
+      LEVELS.forEach(lvl => {
+        if (!appState.stars[lvl.id]) {
+          appState.stars[lvl.id] = 3;
+        }
+      });
+      saveProgress();
+      closeParentModal();
+      updateHomeUI();
+      if (!document.getElementById('screen-map').classList.contains('hidden')) {
+        renderMapUI();
+      }
+      launchConfetti();
+    }
+
+    function resetAllProgress() {
+      const btn = document.getElementById('btn-confirm-reset');
+      if (btn.dataset.armed !== "1") {
+        SoundFX.wrong();
+        btn.dataset.armed = "1";
+        btn.textContent = "⚠️ Ketuk Sekali Lagi untuk Konfirmasi Reset!";
+        return;
+      }
+      SoundFX.remove();
+      appState.stars = {};
+      saveProgress();
+      closeParentModal();
+      updateHomeUI();
+      if (!document.getElementById('screen-map').classList.contains('hidden')) {
+        renderMapUI();
+      }
+    }
+
+    function openCertificateModal() {
+      SoundFX.win();
+      document.getElementById('feedback-modal').classList.add('hidden');
+      document.getElementById('parent-modal').classList.add('hidden');
+
+      document.getElementById('cert-player-name').value = appState.playerName || "";
+      document.getElementById('cert-levels-done').textContent = getCompletedCount();
+      document.getElementById('cert-stars-done').textContent = getTotalStars();
+      document.getElementById('certificate-modal').classList.remove('hidden');
+      launchConfetti();
+    }
+
+    function closeCertificateModal() {
+      SoundFX.click();
+      document.getElementById('certificate-modal').classList.add('hidden');
+      updateHomeUI();
+    }
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    /**
+     * =========================================================================
+     * 9. EFEK KONFETI PERAYAAN RINGAN (CANVAS)
+     * =========================================================================
+     */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#E63946', '#FF9F68', '#2EC4B6', '#FFE66D', '#FFF3B0'];
+      const particles = Array.from({ length: 65 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 5 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vx: -2.5 + Math.random() * 5,
+        vy: 3 + Math.random() * 4.5,
+        rot: Math.random() * 360,
+        vRot: -6 + Math.random() * 12
+      }));
+
+      let frame = 0;
+      function animateConfetti() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+
+        particles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vRot;
+          if (p.y < canvas.height + 20) active = true;
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 1.4);
+          ctx.restore();
+        });
+
+        frame++;
+        if (active && frame < 140) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      animateConfetti();
+    }
+
+    // Validasi & Inisialisasi Aplikasi saat DOM Siap
+    function validateLevels() {
+      return LEVELS.filter(lvl =>
+        lvl &&
+        typeof lvl.id === 'number' &&
+        Array.isArray(lvl.slots) &&
+        lvl.slots.length > 0 &&
+        Array.isArray(lvl.blocks) &&
+        lvl.blocks.length > 0 &&
+        Array.isArray(lvl.hints) &&
+        lvl.hints.length > 0 &&
+        typeof lvl.template === 'string' &&
+        typeof lvl.story === 'string'
+      );
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const validLevels = validateLevels();
+        if (validLevels.length !== LEVELS.length) {
+          console.warn(`Terdeteksi ${LEVELS.length - validLevels.length} level tidak valid.`);
+        }
+        loadProgress();
+        updateHomeUI();
+      } catch (err) {
+        console.error("Kesalahan inisialisasi game:", err);
+      }
+    });
+  </script>
+</body>
+</html>
